@@ -2,11 +2,19 @@
 
 namespace App\Entity;
 
-use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Entity]
 #[ORM\Table(name: '`user`')]
+#[ORM\InheritanceType("SINGLE_TABLE")]
+#[ORM\DiscriminatorColumn(name: "type_user", type: "string")]
+#[ORM\DiscriminatorMap([
+    "user" => User::class,
+    "admin" => Admin::class,
+    "entreprise" => Entreprise::class,
+    "citoyen" => Citoyen::class,
+    "transporteur" => TransporteurDechet::class
+])]
 class User
 {
     #[ORM\Id]
@@ -14,11 +22,8 @@ class User
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $idUser = null;
-
     #[ORM\Column(length: 255)]
-    private ?string $name = null;
+    private ?string $nom = null;
 
     #[ORM\Column(length: 255)]
     private ?string $email = null;
@@ -32,35 +37,20 @@ class User
     #[ORM\Column]
     private ?int $telephone = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $typeUser = null;
 
-    public function getId(): ?int
+     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getIdUser(): ?int
+    public function getNom(): ?string
     {
-        return $this->idUser;
+        return $this->nom;
     }
 
-    public function setIdUser(int $idUser): static
+    public function setNom(string $nom): self
     {
-        $this->idUser = $idUser;
-
-        return $this;
-    }
-
-    public function getName(): ?string
-    {
-        return $this->name;
-    }
-
-    public function setName(string $name): static
-    {
-        $this->name = $name;
-
+        $this->nom = $nom;
         return $this;
     }
 
@@ -69,10 +59,9 @@ class User
         return $this->email;
     }
 
-    public function setEmail(string $email): static
+    public function setEmail(string $email): self
     {
         $this->email = $email;
-
         return $this;
     }
 
@@ -81,10 +70,9 @@ class User
         return $this->motDePasse;
     }
 
-    public function setMotDePasse(string $motDePasse): static
+    public function setMotDePasse(string $motDePasse): self
     {
         $this->motDePasse = $motDePasse;
-
         return $this;
     }
 
@@ -93,10 +81,9 @@ class User
         return $this->adresse;
     }
 
-    public function setAdresse(string $adresse): static
+    public function setAdresse(string $adresse): self
     {
         $this->adresse = $adresse;
-
         return $this;
     }
 
@@ -105,22 +92,26 @@ class User
         return $this->telephone;
     }
 
-    public function setTelephone(int $telephone): static
+    public function setTelephone(int $telephone): self
     {
         $this->telephone = $telephone;
-
         return $this;
     }
 
-    public function getTypeUser(): ?string
-    {
-        return $this->typeUser;
-    }
+    #[ORM\ManyToOne(targetEntity: Admin::class, inversedBy: "users")]
+    private ?Admin $admin = null;
 
-    public function setTypeUser(string $typeUser): static
-    {
-        $this->typeUser = $typeUser;
+    
+#[ORM\OneToMany(mappedBy: 'userConcerner', targetEntity: Contrat::class)]
+private Collection $contratsConcerner;
 
-        return $this;
-    }
+   
+    #[ORM\OneToMany(mappedBy: "vendeur", targetEntity: Vente::class)]
+    private $ventesVendeur;
+
+    #[ORM\OneToMany(mappedBy: "acheteur", targetEntity: Vente::class)]
+    private $ventesAcheteur;
+
+    #[ORM\OneToMany(mappedBy: "userDepot", targetEntity: Dechet::class)]
+    private $dechetsDepot;
 }

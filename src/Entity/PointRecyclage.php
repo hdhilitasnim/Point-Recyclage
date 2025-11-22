@@ -13,9 +13,6 @@ class PointRecyclage
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $idPoint = null;
-
     #[ORM\Column(length: 225)]
     private ?string $nomPoint = null;
 
@@ -30,20 +27,14 @@ class PointRecyclage
 
     #[ORM\Column(length: 255)]
     private ?string $statut = null;
-
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getIdPoint(): ?int
+    public function setId(int $id): static
     {
-        return $this->idPoint;
-    }
-
-    public function setIdPoint(int $idPoint): static
-    {
-        $this->idPoint = $idPoint;
+        $this->id = $id;
 
         return $this;
     }
@@ -107,4 +98,12 @@ class PointRecyclage
 
         return $this;
     }
+    #[ORM\OneToMany(mappedBy: 'pointRecyclage', targetEntity: Dechet::class, cascade: ['persist', 'remove'])]
+    private Collection $dechets;
+
+    #[ORM\OneToOne(targetEntity: ResponsablePoint::class, inversedBy: 'pointRecyclage')]
+private ?ResponsablePoint $responsable = null;
+
+#[ORM\ManyToOne(targetEntity: TransporteurDechet::class, inversedBy: "pointsDesservis")]
+private ?TransporteurDechet $transporteur = null;
 }

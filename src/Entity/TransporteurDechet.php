@@ -3,16 +3,13 @@
 namespace App\Entity;
 
 use App\Repository\TransporteurDechetRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TransporteurDechetRepository::class)]
-class TransporteurDechet
+class TransporteurDechet extends User
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
-
     #[ORM\Column(length: 255)]
     private ?string $numeroMatriculeCamion = null;
 
@@ -25,11 +22,6 @@ class TransporteurDechet
     #[ORM\Column(length: 255)]
     private ?string $zoneCouverture = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
     public function getNumeroMatriculeCamion(): ?string
     {
         return $this->numeroMatriculeCamion;
@@ -38,7 +30,6 @@ class TransporteurDechet
     public function setNumeroMatriculeCamion(string $numeroMatriculeCamion): static
     {
         $this->numeroMatriculeCamion = $numeroMatriculeCamion;
-
         return $this;
     }
 
@@ -50,7 +41,6 @@ class TransporteurDechet
     public function setTypeVehicule(string $typeVehicule): static
     {
         $this->typeVehicule = $typeVehicule;
-
         return $this;
     }
 
@@ -62,7 +52,6 @@ class TransporteurDechet
     public function setCapaciteTransport(float $capaciteTransport): static
     {
         $this->capaciteTransport = $capaciteTransport;
-
         return $this;
     }
 
@@ -74,7 +63,13 @@ class TransporteurDechet
     public function setZoneCouverture(string $zoneCouverture): static
     {
         $this->zoneCouverture = $zoneCouverture;
-
         return $this;
     }
+
+    
+      #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: Dechet::class)]
+    private Collection $dechetsTransportes;
+
+    #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: PointRecyclage::class)]
+    private Collection $pointsDesservis;
 }

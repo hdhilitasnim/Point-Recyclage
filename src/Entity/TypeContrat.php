@@ -13,9 +13,6 @@ class TypeContrat
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $idTypeContrat = null;
-
     #[ORM\Column(length: 255)]
     private ?string $libelle = null;
 
@@ -33,14 +30,9 @@ class TypeContrat
         return $this->id;
     }
 
-    public function getIdTypeContrat(): ?int
+    public function setId(int $id): static
     {
-        return $this->idTypeContrat;
-    }
-
-    public function setIdTypeContrat(int $idTypeContrat): static
-    {
-        $this->idTypeContrat = $idTypeContrat;
+        $this->id = $id;
 
         return $this;
     }
@@ -92,4 +84,6 @@ class TypeContrat
 
         return $this;
     }
+    #[ORM\OneToMany(mappedBy: "typeContrat", targetEntity: Contrat::class)]
+    private $contrats;
 }

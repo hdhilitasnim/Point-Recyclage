@@ -8,28 +8,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: AdminRepository::class)]
 class Admin extends User
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+   #[ORM\OneToMany(mappedBy: "admin", targetEntity: Contrat::class)]
+    private $contratsGerés;
 
-    #[ORM\Column]
-    private ?int $idAdmin = null;
-
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function getIdAdmin(): ?int
-    {
-        return $this->idAdmin;
-    }
-
-    public function setIdAdmin(int $idAdmin): static
-    {
-        $this->idAdmin = $idAdmin;
-
-        return $this;
-    }
+    #[ORM\OneToMany(mappedBy: "admin", targetEntity: User::class)]
+    private $usersAdministrés;
 }

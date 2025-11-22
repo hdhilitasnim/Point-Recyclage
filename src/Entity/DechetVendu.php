@@ -14,9 +14,6 @@ class DechetVendu
     private ?int $id = null;
 
     #[ORM\Column]
-    private ?int $idDechetVendu = null;
-
-    #[ORM\Column]
     private ?float $quantite = null;
 
     #[ORM\Column]
@@ -30,14 +27,9 @@ class DechetVendu
         return $this->id;
     }
 
-    public function getIdDechetVendu(): ?int
+    public function setId(int $id): static
     {
-        return $this->idDechetVendu;
-    }
-
-    public function setIdDechetVendu(int $idDechetVendu): static
-    {
-        $this->idDechetVendu = $idDechetVendu;
+        $this->id = $id;
 
         return $this;
     }
@@ -77,4 +69,10 @@ class DechetVendu
 
         return $this;
     }
+   #[ORM\OneToOne(targetEntity: Dechet::class, inversedBy: 'dechetVendu')]
+
+    private ?Dechet $dechet = null;
+
+    #[ORM\ManyToOne(targetEntity: Vente::class, inversedBy: "dechetsVendus")]
+    private ?Vente $vente = null;
 }

@@ -11,37 +11,25 @@ class Vente
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    private ?int $id= null;
 
-    #[ORM\Column]
-    private ?int $idVente = null;
-
-    #[ORM\Column]
+    #[ORM\Column(type: "datetime")]
     private ?\DateTime $dateVente = null;
 
     #[ORM\Column(length: 255)]
     private ?string $acheteur = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $montantTotal = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $vendeur = null;
+    #[ORM\Column(type: "float")]
+    private ?float $montantTotal = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getIdVente(): ?int
+    public function setId(int $id): static
     {
-        return $this->idVente;
-    }
-
-    public function setIdVente(int $idVente): static
-    {
-        $this->idVente = $idVente;
-
+        $this->id = $id;
         return $this;
     }
 
@@ -53,7 +41,6 @@ class Vente
     public function setDateVente(\DateTime $dateVente): static
     {
         $this->dateVente = $dateVente;
-
         return $this;
     }
 
@@ -65,31 +52,37 @@ class Vente
     public function setAcheteur(string $acheteur): static
     {
         $this->acheteur = $acheteur;
-
         return $this;
     }
 
-    public function getMontantTotal(): ?string
+    public function getMontantTotal(): ?float
     {
         return $this->montantTotal;
     }
 
-    public function setMontantTotal(string $montantTotal): static
+    public function setMontantTotal(float $montantTotal): static
     {
         $this->montantTotal = $montantTotal;
-
         return $this;
     }
 
-    public function getVendeur(): ?string
+    public function getVendeur(): ?User
     {
         return $this->vendeur;
     }
 
-    public function setVendeur(string $vendeur): static
+    public function setVendeur(?User $vendeur): static
     {
         $this->vendeur = $vendeur;
-
         return $this;
     }
+    
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: "ventesVendeur")]
+    private ?User $vendeur = null;
+    
+#[ORM\ManyToOne(targetEntity: User::class, inversedBy: "ventesAcheteur")]
+private ?User $acheteurr = null;
+
+    #[ORM\OneToMany(mappedBy: "vente", targetEntity: DechetVendu::class)]
+    private $dechetsVendus;
 }

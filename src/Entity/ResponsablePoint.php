@@ -13,9 +13,6 @@ class ResponsablePoint
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $idResponsable = null;
-
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
@@ -30,14 +27,9 @@ class ResponsablePoint
         return $this->id;
     }
 
-    public function getIdResponsable(): ?int
+    public function setId(int $id): static
     {
-        return $this->idResponsable;
-    }
-
-    public function setIdResponsable(int $idResponsable): static
-    {
-        $this->idResponsable = $idResponsable;
+        $this->id= $id;
 
         return $this;
     }
@@ -77,4 +69,7 @@ class ResponsablePoint
 
         return $this;
     }
+   #[ORM\OneToOne(mappedBy: 'responsable', targetEntity: PointRecyclage::class)]
+private ?PointRecyclage $pointRecyclage = null;
+
 }

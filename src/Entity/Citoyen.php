@@ -7,23 +7,15 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CitoyenRepository::class)]
-class Citoyen
+class Citoyen extends User
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
-
     #[ORM\Column(length: 255)]
     private ?string $cin = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateNaissance = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+
 
     public function getCin(): ?string
     {
@@ -33,7 +25,6 @@ class Citoyen
     public function setCin(string $cin): static
     {
         $this->cin = $cin;
-
         return $this;
     }
 
@@ -45,7 +36,8 @@ class Citoyen
     public function setDateNaissance(\DateTime $dateNaissance): static
     {
         $this->dateNaissance = $dateNaissance;
-
         return $this;
     }
+
+    
 }

@@ -14,9 +14,6 @@ class Contrat
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $idContrat = null;
-
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateCreation = null;
 
@@ -37,14 +34,9 @@ class Contrat
         return $this->id;
     }
 
-    public function getIdContrat(): ?int
+    public function setId(int $id): static
     {
-        return $this->idContrat;
-    }
-
-    public function setIdContrat(int $idContrat): static
-    {
-        $this->idContrat = $idContrat;
+        $this->id = $id;
 
         return $this;
     }
@@ -108,4 +100,14 @@ class Contrat
 
         return $this;
     }
+    #[ORM\ManyToOne(targetEntity: TypeContrat::class, inversedBy: "contrats")]
+    private ?TypeContrat $typeContrat = null;
+
+   #[ORM\ManyToOne  ( targetEntity: User::class, inversedBy: 'contratsConcerner')]
+private ?User $userConcerner = null;
+
+
+    #[ORM\ManyToOne(targetEntity: Admin::class, inversedBy: "contratsGerés")]
+    private ?Admin $admin = null;
+    
 }
