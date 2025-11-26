@@ -70,7 +70,6 @@ class DechetVendu
         return $this;
     }
    #[ORM\OneToOne(targetEntity: Dechet::class, inversedBy: 'dechetVendu')]
-
     private ?Dechet $dechet = null;
 
     #[ORM\ManyToOne(targetEntity: Vente::class, inversedBy: "dechetsVendus")]

@@ -102,8 +102,8 @@ class User
     private ?Admin $admin = null;
 
     
-#[ORM\OneToMany(mappedBy: 'userConcerner', targetEntity: Contrat::class)]
-private Collection $contratsConcerner;
+    #[ORM\OneToMany(mappedBy: 'userConcerner', targetEntity: Contrat::class)]
+    private Collection $contratsConcerner;
 
    
     #[ORM\OneToMany(mappedBy: "vendeur", targetEntity: Vente::class)]

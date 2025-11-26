@@ -21,8 +21,7 @@ class TypeDechet
     #[ORM\Column(length: 255)]
     private ?string $description = null;
 
-    #[ORM\OneToMany(mappedBy: "typeDechet", targetEntity: Dechet::class)]
-    private $dechets;
+   
 
     public function getId(): ?int
     {
@@ -59,32 +58,9 @@ class TypeDechet
 
         return $this;
     }
-    /**
-     * @return Collection<int, Dechet>
-     */
-    public function getDechets(): Collection
-    {
-        return $this->dechets;
-    }
+    #[ORM\OneToMany(mappedBy: "typeDechet", targetEntity: Dechet::class)]
+    private $dechets; 
 
-    public function addDechet(Dechet $dechet): static
-    {
-        if (!$this->dechets->contains($dechet)) {
-            $this->dechets->add($dechet);
-            $dechet->setDechets($this);
-        }
-
-        return $this;
-    }
-
-    public function removeDechet(Dechet $dechet): static
-    {
-        if ($this->dechets->removeElement($dechet)) {
-            // set the owning side to null (unless already changed)
-            if ($dechet->getDechets() === $this) {
-                $dechet->setDechets(null);
-            }
-        }
-return $this;
-    }
+    
+    
 }

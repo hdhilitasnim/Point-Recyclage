@@ -102,8 +102,8 @@ class PointRecyclage
     private Collection $dechets;
 
     #[ORM\OneToOne(targetEntity: ResponsablePoint::class, inversedBy: 'pointRecyclage')]
-private ?ResponsablePoint $responsable = null;
+    private ?ResponsablePoint $responsable = null;
 
-#[ORM\ManyToOne(targetEntity: TransporteurDechet::class, inversedBy: "pointsDesservis")]
-private ?TransporteurDechet $transporteur = null;
+    #[ORM\ManyToOne(targetEntity: TransporteurDechet::class, inversedBy: "pointsDesservis")]
+    private ?TransporteurDechet $transporteur = null;
 }

@@ -67,9 +67,9 @@ class TransporteurDechet extends User
     }
 
     
-      #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: Dechet::class)]
+      #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: Dechet::class , inversedBy:"transporteur")]
     private Collection $dechetsTransportes;
 
-    #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: PointRecyclage::class)]
+    #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: PointRecyclage::class , inversedBy:"transporteur")]
     private Collection $pointsDesservis;
 }
