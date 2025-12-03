@@ -1,154 +1,82 @@
 <!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <title>{% block title %}Gestion Déchets{% endblock %}</title>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="author" content="Gestion Déchets">
-    <meta name="keywords" content="déchets, recyclage, collecte, tri">
-    <meta name="description" content="Application de gestion des déchets et tri sélectif.">
-
-    {% block stylesheets %}
-      <!-- Swiper pour sliders -->
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css">
-      <!-- Bootstrap -->
-      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
-      <!-- Styles personnalisés -->
-      <link rel="stylesheet" type="text/css" href="{{ asset('css/vendor.css') }}">
-      <link rel="stylesheet" type="text/css" href="{{ asset('css/style.css') }}">
-      <!-- Google Fonts -->
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
-    {% endblock %}
-  </head>
-
-  <body class="d-flex flex-column min-vh-100">
-
-    {# SVG Sprites #}
-    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
-      <!-- Symboles SVG: menu, user, wishlist, shopping-bag, social icons -->
-    </svg>
-
-    {# Preloader #}
-    <div class="preloader-wrapper">
-      <div class="preloader"></div>
-    </div>
-
-    {# Header #}
-    {% block header %}
-    <header class="shadow-sm bg-white mb-4">
-      <div class="container-fluid">
-        <div class="row align-items-center py-3">
-
-          {# Logo #}
-          <div class="col-6 col-md-3 d-flex align-items-center">
-            <a href="{{ path('app_home') }}">
-              <img src="{{ asset('te/images/logo.svg') }}" alt="Logo Gestion Déchets" class="img-fluid" style="max-height: 60px;">
-            </a>
-          </div>
-
-          {# Recherche #}
-          <div class="col-12 col-md-6 my-3 my-md-0">
-            <form action="{{ path('app_home') }}" method="get" class="d-flex">
-              <select class="form-select me-2" style="max-width: 150px;">
-                <option value="">Toutes catégories</option>
-                <option value="déchets">Déchets</option>
-                <option value="recyclage">Recyclage</option>
-                <option value="collecte">Collecte</option>
-              </select>
-              <input type="text" name="q" class="form-control me-2" placeholder="Rechercher un service, une collecte...">
-              <button type="submit" class="btn btn-success">Rechercher</button>
-            </form>
-          </div>
-
-          {# Menu utilisateur / panier #}
-          <div class="col-6 col-md-3 d-flex justify-content-end gap-3">
-            <a href="#" class="btn btn-light" title="Mon compte">
-              <svg width="24" height="24"><use xlink:href="#user"></use></svg>
-            </a>
-            <a href="#" class="btn btn-light" title="Mes favoris">
-              <svg width="24" height="24"><use xlink:href="#wishlist"></use></svg>
-            </a>
-            <a href="#" class="btn btn-light position-relative" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart">
-              <svg width="24" height="24"><use xlink:href="#shopping-bag"></use></svg>
-              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
-            </a>
-          </div>
-        </div>
-
-        {# Navigation principale #}
-        <nav class="navbar navbar-expand-md navbar-light bg-light mt-3 rounded-4 shadow-sm p-2">
-          <div class="container-fluid">
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-              <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-              <ul class="navbar-nav mx-auto gap-3 fw-bold">
-                <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}">Accueil</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Services</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Collecte</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Recyclage</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
-              </ul>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Gestion Points Recyclage{% endblock %}</title>
+        
+        <!-- Bootstrap 5 -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <!-- Bootstrap Icons -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+        
+        {% block stylesheets %}{% endblock %}
+    </head>
+    <body>
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+            <div class="container">
+                <a class="navbar-brand" href="{{ path('app_point_recyclage_index') }}">
+                    <i class="bi bi-recycle"></i> Gestion Points Recyclage
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_point_recyclage_index') }}">
+                                <i class="bi bi-list-ul"></i> Liste
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_point_recyclage_new') }}">
+                                <i class="bi bi-plus-circle"></i> Nouveau
+                            </a>
+                        </li>
+                    </ul>
+                </div>
             </div>
-          </div>
         </nav>
-      </div>
-    </header>
-    {% endblock %}
 
-    {# Contenu principal #}
-    <main class="flex-grow-1">
-      {% block body %}{% endblock %}
-    </main>
+        <!-- Messages Flash -->
+        <div class="container mt-3">
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+            
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
 
-    {# Footer #}
-    {% block footer %}
-    <footer class="bg-dark text-white mt-auto pt-5 pb-3">
-      <div class="container-lg">
-        <div class="row">
-          <div class="col-lg-3 col-md-6 mb-4">
-            <img src="{{ asset('te/images/logo.svg') }}" width="200" alt="Logo Gestion Déchets">
-            <p class="mt-3">Application de gestion des déchets et tri sélectif pour particuliers et collectivités.</p>
-            <div class="d-flex gap-2 mt-2">
-              <a href="#" class="text-white"><svg width="16" height="16"><use xlink:href="#facebook"></use></svg></a>
-              <a href="#" class="text-white"><svg width="16" height="16"><use xlink:href="#twitter"></use></svg></a>
-              <a href="#" class="text-white"><svg width="16" height="16"><use xlink:href="#instagram"></use></svg></a>
+        <!-- Contenu principal -->
+        <main class="container my-4">
+            {% block body %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-light text-dark mt-5 py-4 border-top">
+            <div class="container text-center">
+                <p class="mb-0">
+                    <i class="bi bi-tree-fill text-success"></i>
+                    Application de gestion des points de recyclage - Symfony 6
+                    <i class="bi bi-tree-fill text-success"></i>
+                </p>
+                <p class="text-muted small mt-2">
+                    &copy; {{ "now"|date("Y") }} - Projet de validation
+                </p>
             </div>
-          </div>
-          <div class="col-lg-3 col-md-6 mb-4">
-            <h5>Liens rapides</h5>
-            <ul class="list-unstyled">
-              <li><a href="#" class="text-white text-decoration-none">Accueil</a></li>
-              <li><a href="#" class="text-white text-decoration-none">Services</a></li>
-              <li><a href="#" class="text-white text-decoration-none">Collecte</a></li>
-              <li><a href="#" class="text-white text-decoration-none">Contact</a></li>
-            </ul>
-          </div>
-          <div class="col-lg-3 col-md-6 mb-4">
-            <h5>Contact</h5>
-            <p>Email: contact@gestiondechets.tn</p>
-            <p>Téléphone: +216 71 000 000</p>
-            <p>Adresse: Tunis, Tunisie</p>
-          </div>
-        </div>
+        </footer>
 
-        <div class="text-center mt-4">
-          <small>© {{ "now"|date("Y") }} Gestion Déchets. Tous droits réservés.</small>
-        </div>
-      </div>
-    </footer>
-    {% endblock %}
-
-    {# JS #}
-    {% block javascripts %}
-      <script src="{{ asset('te/js/jquery-1.11.0.min.js') }}"></script>
-      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
-      <script src="{{ asset('te/js/plugins.js') }}"></script>
-      <script src="{{ asset('te/js/script.js') }}"></script>
-    {% endblock %}
-  </body>
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        {% block javascripts %}{% endblock %}
+    </body>
 </html>

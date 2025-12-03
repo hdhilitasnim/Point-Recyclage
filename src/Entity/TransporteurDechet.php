@@ -22,6 +22,19 @@ class TransporteurDechet extends User
     #[ORM\Column(length: 255)]
     private ?string $zoneCouverture = null;
 
+    #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: Dechet::class)]
+    private Collection $dechetsTransportes;
+
+    #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: PointRecyclage::class)]
+    private Collection $pointsDesservis;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->dechetsTransportes = new ArrayCollection();
+        $this->pointsDesservis = new ArrayCollection();
+    }
+
     public function getNumeroMatriculeCamion(): ?string
     {
         return $this->numeroMatriculeCamion;
@@ -66,10 +79,63 @@ class TransporteurDechet extends User
         return $this;
     }
 
-    
-      #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: Dechet::class , inversedBy:"transporteur")]
-    private Collection $dechetsTransportes;
+    /**
+     * @return Collection<int, Dechet>
+     */
+    public function getDechetsTransportes(): Collection
+    {
+        return $this->dechetsTransportes;
+    }
 
-    #[ORM\OneToMany(mappedBy: "transporteur", targetEntity: PointRecyclage::class , inversedBy:"transporteur")]
-    private Collection $pointsDesservis;
+    public function addDechetTransporte(Dechet $dechetTransporte): static
+    {
+        if (!$this->dechetsTransportes->contains($dechetTransporte)) {
+            $this->dechetsTransportes->add($dechetTransporte);
+            $dechetTransporte->setTransporteur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDechetTransporte(Dechet $dechetTransporte): static
+    {
+        if ($this->dechetsTransportes->removeElement($dechetTransporte)) {
+            // set the owning side to null (unless already changed)
+            if ($dechetTransporte->getTransporteur() === $this) {
+                $dechetTransporte->setTransporteur(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, PointRecyclage>
+     */
+    public function getPointsDesservis(): Collection
+    {
+        return $this->pointsDesservis;
+    }
+
+    public function addPointsDesservi(PointRecyclage $pointsDesservi): static
+    {
+        if (!$this->pointsDesservis->contains($pointsDesservi)) {
+            $this->pointsDesservis->add($pointsDesservi);
+            $pointsDesservi->setTransporteur($this);
+        }
+
+        return $this;
+    }
+
+    public function removePointsDesservi(PointRecyclage $pointsDesservi): static
+    {
+        if ($this->pointsDesservis->removeElement($pointsDesservi)) {
+            // set the owning side to null (unless already changed)
+            if ($pointsDesservi->getTransporteur() === $this) {
+                $pointsDesservi->setTransporteur(null);
+            }
+        }
+
+        return $this;
+    }
 }

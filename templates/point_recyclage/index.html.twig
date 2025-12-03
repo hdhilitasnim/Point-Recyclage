@@ -1,0 +1,33 @@
+<!-- Dans le thead -->
+<thead class="table-success">
+    <tr>
+        <th>#</th>
+        <th>Nom</th>
+        <th>Adresse</th> <!-- NOUVELLE COLONNE -->
+        <th>Capacités</th>
+        <th>Statut</th>
+        <th>Remplissage</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+
+<!-- Dans le tbody, pour chaque point -->
+<tbody>
+    {% for point in point_recyclages %}
+        <tr>
+            <td class="fw-bold">{{ point.id }}</td>
+            <td><strong>{{ point.nomPoint }}</strong></td>
+            <td class="small">
+                {{ point.adresse|nl2br|u.truncate(60, '...') }}
+                {% if point.adresse|length > 60 %}
+                    <button class="btn btn-sm btn-link p-0" 
+                            onclick="alert('{{ point.adresse|escape('js') }}')"
+                            title="Voir l\'adresse complète">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                {% endif %}
+            </td>
+            <!-- ... reste du code ... -->
+        </tr>
+    {% endfor %}
+</tbody>

@@ -1,0 +1,479 @@
+{{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+<div class="row g-3">
+    <!-- Nom du point -->
+    <div class="col-md-12">
+        <div class="form-floating">
+            {{ form_widget(form.nomPoint, {'attr': {
+                'class': 'form-control' ~ (form.nomPoint.vars.valid ? '' : ' is-invalid'),
+                'placeholder': ' ',
+                'autofocus': 'autofocus'
+            }}) }}
+            {{ form_label(form.nomPoint, null, {'label_attr': {'class': 'form-label'}}) }}
+            <div class="invalid-feedback">
+                {{ form_errors(form.nomPoint) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- ADRESSE PHYSIQUE AMÉLIORÉE -->
+    <div class="col-12">
+        <div class="card mb-3 border-primary">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-geo-alt-fill"></i> Localisation physique du point
+            </div>
+            <div class="card-body">
+                <div class="form-floating">
+                    {{ form_widget(form.adresse, {'attr': {
+                        'class': 'form-control' ~ (form.adresse.vars.valid ? '' : ' is-invalid'),
+                        'placeholder': ' ',
+                        'rows': 4,
+                        'id': 'adresse_field'
+                    }}) }}
+                    {{ form_label(form.adresse, 'Adresse complète (obligatoire)') }}
+                    <div class="invalid-feedback">
+                        {{ form_errors(form.adresse) }}
+                    </div>
+                </div>
+                
+                <!-- Guide de saisie -->
+                <div class="mt-3">
+                    <div class="alert alert-info mb-0">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-info-circle fs-5 me-2"></i>
+                            <div>
+                                <h6 class="alert-heading mb-2">Format recommandé pour l'adresse :</h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <div class="card border-success">
+                                            <div class="card-header bg-success bg-opacity-25 py-1">
+                                                <small><strong>✅ Exemple correct :</strong></small>
+                                            </div>
+                                            <div class="card-body p-2">
+                                                <code class="d-block small">
+                                                    15 Rue de la République<br>
+                                                    75001 PARIS<br>
+                                                    <em class="text-muted">(Entrée côté cour)</em>
+                                                </code>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <div class="card border-danger">
+                                            <div class="card-header bg-danger bg-opacity-25 py-1">
+                                                <small><strong>❌ À éviter :</strong></small>
+                                            </div>
+                                            <div class="card-body p-2">
+                                                <code class="d-block small text-muted">
+                                                    contact@email.com<br>
+                                                    ou<br>
+                                                    "Paris seulement"
+                                                </code>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <hr class="my-2">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="d-block"><i class="bi bi-check-circle text-success"></i> <strong>Éléments requis :</strong></small>
+                                        <ul class="small mb-2 ps-3">
+                                            <li>Numéro et nom de rue</li>
+                                            <li>Code postal (5 chiffres)</li>
+                                            <li>Nom de la ville</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="d-block"><i class="bi bi-plus-circle text-primary"></i> <strong>Optionnel :</strong></small>
+                                        <ul class="small mb-0 ps-3">
+                                            <li>Complément (bâtiment, étage)</li>
+                                            <li>Indications d'accès</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Aperçu en direct -->
+                <div class="mt-3">
+                    <div class="card">
+                        <div class="card-header bg-light py-2">
+                            <small><i class="bi bi-eye"></i> <strong>Aperçu :</strong></small>
+                        </div>
+                        <div class="card-body p-2">
+                            <div id="adresseApercu" class="small">
+                                <span class="text-muted">L'adresse s'affichera ici...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capacités -->
+    <div class="col-md-6">
+        <div class="form-floating">
+            {{ form_widget(form.capaciteMax, {'attr': {
+                'class': 'form-control' ~ (form.capaciteMax.vars.valid ? '' : ' is-invalid'),
+                'placeholder': ' ',
+                'min': 0.01,
+                'step': 0.01,
+                'id': 'capacite_max'
+            }}) }}
+            {{ form_label(form.capaciteMax, null, {'label_attr': {'class': 'form-label'}}) }}
+            <div class="input-group">
+                <span class="input-group-text">kg</span>
+            </div>
+            <div class="invalid-feedback">
+                {{ form_errors(form.capaciteMax) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="form-floating">
+            {{ form_widget(form.capaciteActuelle, {'attr': {
+                'class': 'form-control' ~ (form.capaciteActuelle.vars.valid ? '' : ' is-invalid'),
+                'placeholder': ' ',
+                'min': 0,
+                'step': 0.01,
+                'max': 9999999,
+                'id': 'capacite_actuelle'
+            }}) }}
+            {{ form_label(form.capaciteActuelle, null, {'label_attr': {'class': 'form-label'}}) }}
+            <div class="input-group">
+                <span class="input-group-text">kg</span>
+            </div>
+            <div class="invalid-feedback">
+                {{ form_errors(form.capaciteActuelle) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Barre de progression en temps réel -->
+    <div class="col-12">
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <i class="bi bi-speedometer2"></i> Taux de remplissage
+            </div>
+            <div class="card-body">
+                <div class="progress" style="height: 25px;">
+                    <div id="tauxRemplissage" class="progress-bar" 
+                         style="width: 0%; transition: width 0.5s ease;">
+                        <span id="tauxTexte" class="fw-bold">0%</span>
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    <i class="bi bi-info-circle"></i>
+                    La capacité actuelle ne peut pas dépasser la capacité maximale (max 100%)
+                </small>
+                <div id="erreurCapacite" class="text-danger small mt-2" style="display: none;">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span id="texteErreur"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statut CALCULÉ AUTOMATIQUEMENT -->
+    <div class="col-12">
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-calculator"></i> Statut calculé automatiquement
+            </div>
+            <div class="card-body">
+                <div class="form-floating">
+                    {{ form_widget(form.statut, {'attr': {
+                        'class': 'form-control',
+                        'readonly': 'readonly',
+                        'id': 'statut_field'
+                    }}) }}
+                    {{ form_label(form.statut, null, {'label_attr': {'class': 'form-label'}}) }}
+                </div>
+                <div class="mt-3">
+                    <div id="statutBadge" class="badge bg-secondary fs-6">Inactif</div>
+                    <small class="text-muted d-block mt-1">
+                        Le statut se calcule automatiquement selon le taux de remplissage
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Règles d'affectation -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <i class="bi bi-info-circle"></i> Règles de calcul du statut
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><span class="badge bg-success">Actif</span> : 0-79% remplissage</span>
+                        <i class="bi bi-check-circle text-success"></i>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><span class="badge bg-warning">Maintenance</span> : 80-89% remplissage</span>
+                        <i class="bi bi-exclamation-triangle text-warning"></i>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><span class="badge bg-danger">Saturé</span> : 90-100% remplissage</span>
+                        <i class="bi bi-x-circle text-danger"></i>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><span class="badge bg-secondary">Inactif</span> : Capacité actuelle = 0</span>
+                        <i class="bi bi-pause-circle text-secondary"></i>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boutons -->
+    <div class="col-12 mt-4">
+        <div class="d-flex justify-content-between">
+            <a href="{{ path('app_point_recyclage_index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour à la liste
+            </a>
+            <button type="submit" id="submitBtn" class="btn btn-success">
+                <i class="bi bi-check-circle"></i>
+                {{ button_label|default('Enregistrer') }}
+            </button>
+        </div>
+    </div>
+</div>
+
+{{ form_end(form) }}
+
+<!-- Script pour calculer le statut et taux en temps réel AVEC VALIDATION -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const capaciteMax = document.getElementById('capacite_max');
+    const capaciteActuelle = document.getElementById('capacite_actuelle');
+    const tauxBarre = document.getElementById('tauxRemplissage');
+    const tauxTexte = document.getElementById('tauxTexte');
+    const statutField = document.getElementById('statut_field');
+    const statutBadge = document.getElementById('statutBadge');
+    const submitBtn = document.getElementById('submitBtn');
+    const erreurDiv = document.getElementById('erreurCapacite');
+    const texteErreur = document.getElementById('texteErreur');
+    const adresseField = document.getElementById('adresse_field');
+    const adresseApercu = document.getElementById('adresseApercu');
+    const originalBtnText = submitBtn.innerHTML;
+    
+    // Fonction pour valider l'adresse
+    function validerAdresse() {
+        const adresse = adresseField.value.trim();
+        
+        if (adresse.length < 10) {
+            return { valide: false, message: 'L\'adresse est trop courte' };
+        }
+        
+        // Vérifier format basique
+        const lignes = adresse.split('\n').filter(l => l.trim().length > 0);
+        if (lignes.length < 2) {
+            return { valide: false, message: 'Format incomplet. Utilisez plusieurs lignes.' };
+        }
+        
+        // Vérifier code postal approximatif
+        const aCodePostal = /[0-9]{4,5}/.test(adresse);
+        if (!aCodePostal) {
+            return { valide: true, message: '⚠️ Code postal non détecté' };
+        }
+        
+        return { valide: true, message: '✅ Format correct' };
+    }
+    
+    // Afficher l'aperçu de l'adresse
+    function afficherApercuAdresse() {
+        const validation = validerAdresse();
+        const adresse = adresseField.value.trim();
+        
+        if (!adresse) {
+            adresseApercu.innerHTML = '<span class="text-muted">L\'adresse s\'affichera ici...</span>';
+            return;
+        }
+        
+        const lignes = adresse.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        const html = lignes.map(l => {
+            // Mettre en gras la première ligne
+            if (l === lignes[0]) {
+                return `<strong>${l}</strong>`;
+            }
+            // Détecter code postal
+            if (/[0-9]{4,5}/.test(l)) {
+                return `<span class="text-primary">${l}</span>`;
+            }
+            return l;
+        }).join('<br>');
+        
+        adresseApercu.innerHTML = html + 
+            `<div class="mt-2 small ${validation.valide ? 'text-success' : 'text-warning'}">
+                <i class="bi ${validation.valide ? 'bi-check-circle' : 'bi-exclamation-triangle'}"></i>
+                ${validation.message}
+            </div>`;
+    }
+    
+    function validerCapacites() {
+        const max = parseFloat(capaciteMax.value) || 0;
+        const actuelle = parseFloat(capaciteActuelle.value) || 0;
+        
+        // Réinitialiser les erreurs
+        capaciteActuelle.classList.remove('is-invalid');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnText;
+        erreurDiv.style.display = 'none';
+        
+        // Validation 1: max doit être > 0
+        if (max <= 0) {
+            capaciteMax.classList.add('is-invalid');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-x-circle"></i> Capacité max invalide';
+            return false;
+        }
+        
+        // Validation 2: actuelle ne peut pas dépasser max
+        if (actuelle > max) {
+            capaciteActuelle.classList.add('is-invalid');
+            
+            // Message d'erreur détaillé
+            texteErreur.innerHTML = `ERREUR : ${actuelle} kg > ${max} kg (dépassement de ${(actuelle-max).toFixed(1)} kg)`;
+            erreurDiv.style.display = 'block';
+            
+            // Désactiver le bouton
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-x-circle"></i> Corrigez le dépassement';
+            
+            return false;
+        }
+        
+        // Validation 3: actuelle doit être ≥ 0
+        if (actuelle < 0) {
+            capaciteActuelle.classList.add('is-invalid');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-x-circle"></i> Valeur négative invalide';
+            return false;
+        }
+        
+        return true;
+    }
+    
+    function calculerStatutEtTaux() {
+        const max = parseFloat(capaciteMax.value) || 0;
+        const actuelle = parseFloat(capaciteActuelle.value) || 0;
+        
+        // Validation d'abord
+        const estValide = validerCapacites();
+        
+        // Calcul du taux (MAX 100%)
+        let pourcentage = 0;
+        if (max > 0) {
+            pourcentage = Math.min((actuelle / max * 100), 100);
+            tauxBarre.style.width = pourcentage + '%';
+            
+            if (!estValide) {
+                // Mode erreur : dépassement
+                tauxTexte.textContent = '100%+ (DÉPASSEMENT)';
+                tauxBarre.className = 'progress-bar bg-danger';
+                
+                // Statut d'erreur
+                statutField.value = 'erreur';
+                statutBadge.textContent = '❌ ERREUR : Dépassement de capacité';
+                statutBadge.className = 'badge bg-danger fs-6';
+                statutField.className = 'form-control bg-danger text-white';
+                return;
+            } else {
+                // Mode normal
+                tauxTexte.textContent = pourcentage.toFixed(1) + '%';
+                
+                // Couleur de la barre selon le taux
+                if (pourcentage < 50) {
+                    tauxBarre.className = 'progress-bar bg-success';
+                } else if (pourcentage < 80) {
+                    tauxBarre.className = 'progress-bar bg-warning';
+                } else {
+                    tauxBarre.className = 'progress-bar bg-danger';
+                }
+            }
+        } else {
+            tauxBarre.style.width = '0%';
+            tauxTexte.textContent = '0%';
+            tauxBarre.className = 'progress-bar bg-secondary';
+        }
+        
+        // Calcul du statut (seulement si valide)
+        let statut = 'inactif';
+        let couleur = 'secondary';
+        let texteAffiche = 'Inactif';
+        
+        if (max > 0 && estValide) {
+            if (pourcentage >= 90) {
+                statut = 'sature';
+                couleur = 'danger';
+                texteAffiche = 'Saturé (' + pourcentage.toFixed(1) + '%)';
+            } else if (pourcentage >= 80) {
+                statut = 'maintenance';
+                couleur = 'warning';
+                texteAffiche = 'Maintenance (' + pourcentage.toFixed(1) + '%)';
+            } else if (actuelle > 0) {
+                statut = 'actif';
+                couleur = 'success';
+                texteAffiche = 'Actif (' + pourcentage.toFixed(1) + '%)';
+            }
+        }
+        
+        // Mise à jour de l'affichage
+        statutField.value = statut;
+        statutBadge.textContent = texteAffiche;
+        statutBadge.className = 'badge bg-' + couleur + ' fs-6';
+        statutField.className = 'form-control bg-' + couleur + ' text-white';
+    }
+    
+    // Validation à la soumission du formulaire
+    document.querySelector('form').addEventListener('submit', function(e) {
+        // Valider l'adresse
+        const validationAdresse = validerAdresse();
+        if (!validationAdresse.valide) {
+            e.preventDefault();
+            alert('❌ ADRESSE INCOMPLÈTE\n\n' + validationAdresse.message + '\n\nVeuillez indiquer une adresse physique complète.');
+            adresseField.focus();
+            return;
+        }
+        
+        // Valider les capacités
+        if (!validerCapacites()) {
+            e.preventDefault();
+            
+            // Animation d'erreur
+            capaciteActuelle.classList.remove('is-invalid');
+            void capaciteActuelle.offsetWidth;
+            capaciteActuelle.classList.add('is-invalid');
+            
+            // Scroll vers l'erreur
+            capaciteActuelle.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Message d'alerte
+            const max = parseFloat(capaciteMax.value) || 0;
+            const actuelle = parseFloat(capaciteActuelle.value) || 0;
+            if (actuelle > max) {
+                alert(`❌ IMPOSSIBLE D'ENREGISTRER\n\nLa capacité actuelle (${actuelle} kg) dépasse la capacité maximale (${max} kg).\n\nVeuillez corriger cette valeur avant de continuer.`);
+            }
+        }
+    });
+    
+    // Écoute les changements en temps réel
+    capaciteMax.addEventListener('input', calculerStatutEtTaux);
+    capaciteActuelle.addEventListener('input', calculerStatutEtTaux);
+    adresseField.addEventListener('input', afficherApercuAdresse);
+    
+    // Initialisation
+    calculerStatutEtTaux();
+    afficherApercuAdresse();
+});
+</script>

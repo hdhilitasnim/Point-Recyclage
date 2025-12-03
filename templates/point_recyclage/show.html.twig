@@ -1,0 +1,20 @@
+<!-- Dans la carte d'information -->
+<div class="col-md-6">
+    <div class="card mb-3">
+        <div class="card-header bg-light">
+            <i class="bi bi-geo-alt"></i> Localisation
+        </div>
+        <div class="card-body">
+            <h6 class="card-title">Adresse du point :</h6>
+            <p class="card-text">
+                <i class="bi bi-geo-alt-fill text-primary"></i>
+                <strong>Adresse complète :</strong><br>
+                {{ point_recyclage.adresse|nl2br }}
+            </p>
+            <small class="text-muted">
+                <i class="bi bi-info-circle"></i>
+                Les usagers peuvent se rendre à cette adresse pour déposer leurs déchets
+            </small>
+        </div>
+    </div>
+</div>
