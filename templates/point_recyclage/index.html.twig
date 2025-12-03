@@ -1,33 +1,1341 @@
-<!-- Dans le thead -->
-<thead class="table-success">
-    <tr>
-        <th>#</th>
-        <th>Nom</th>
-        <th>Adresse</th> <!-- NOUVELLE COLONNE -->
-        <th>Capacités</th>
-        <th>Statut</th>
-        <th>Remplissage</th>
-        <th>Actions</th>
-    </tr>
-</thead>
+{% extends 'base.html.twig' %}
 
-<!-- Dans le tbody, pour chaque point -->
-<tbody>
-    {% for point in point_recyclages %}
-        <tr>
-            <td class="fw-bold">{{ point.id }}</td>
-            <td><strong>{{ point.nomPoint }}</strong></td>
-            <td class="small">
-                {{ point.adresse|nl2br|u.truncate(60, '...') }}
-                {% if point.adresse|length > 60 %}
-                    <button class="btn btn-sm btn-link p-0" 
-                            onclick="alert('{{ point.adresse|escape('js') }}')"
-                            title="Voir l\'adresse complète">
-                        <i class="bi bi-chevron-right"></i>
-                    </button>
+{% block title %}🌿 Points de Recyclage{% endblock %}
+
+
+{% block stylesheets %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        /* ===== PALETTE ÉCOLOGIQUE ===== */
+        :root {
+            --eco-primary: #10b981;
+            --eco-secondary: #0d9488;
+            --eco-light: #a7f3d0;
+            --eco-dark: #065f46;
+            --eco-accent: #22d3ee;
+            --eco-bg-light: #f0fdf4;
+            --eco-text: #1f2937;
+        }
+        
+        /* ===== FOND NATUREL ANIMÉ (comme edit.html.twig) ===== */
+        body {
+            background: linear-gradient(135deg, 
+                #f0fdf4 0%, 
+                #dcfce7 25%, 
+                #bbf7d0 50%, 
+                #dcfce7 75%, 
+                #f0fdf4 100%);
+            background-size: 400% 400%;
+            animation: natureBG 20s ease infinite;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            color: var(--eco-text);
+        }
+        
+        @keyframes natureBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Feuilles flottantes */
+        .leaves-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .leaf {
+            position: absolute;
+            background: var(--eco-primary);
+            border-radius: 0 50% 0 50%;
+            transform: rotate(45deg);
+            opacity: 0.1;
+            animation: leafFall linear infinite;
+        }
+        
+        @keyframes leafFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Gouttes d'eau */
+        .water-drop {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, 
+                rgba(34, 211, 238, 0.1) 0%, 
+                transparent 70%);
+            border-radius: 50%;
+            animation: waterRipple 4s infinite;
+            z-index: -1;
+        }
+        
+        @keyframes waterRipple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        
+        /* ===== CARTES ÉCOLOGIQUES (comme edit.html.twig) ===== */
+        .eco-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            border: 3px solid var(--eco-light);
+            box-shadow: 
+                0 20px 60px rgba(16, 185, 129, 0.15),
+                0 8px 32px rgba(16, 185, 129, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .eco-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 
+                0 30px 80px rgba(16, 185, 129, 0.2),
+                0 12px 40px rgba(16, 185, 129, 0.15);
+            border-color: var(--eco-primary);
+        }
+        
+        .eco-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(167, 243, 208, 0.2), 
+                transparent);
+            transition: left 0.7s;
+        }
+        
+        .eco-card:hover::before {
+            left: 100%;
+        }
+        
+        /* En-tête de carte */
+        .card-header-eco {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.05) 0%, 
+                rgba(167, 243, 208, 0.05) 100%);
+            border-bottom: 2px solid var(--eco-light);
+            padding: 1.5rem;
+            position: relative;
+            border-radius: 22px 22px 0 0;
+        }
+        
+        /* ===== BADGES DE STATUT ÉCOLOGIQUES ===== */
+        .badge-status {
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 2px solid;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .badge-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+        
+        .badge-maintenance {
+            background: rgba(245, 158, 11, 0.1);
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+        
+        .badge-sature {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+        
+        .badge-inactive {
+            background: rgba(156, 163, 175, 0.1);
+            color: #374151;
+            border-color: #d1d5db;
+        }
+        
+        /* ===== BOUTONS ÉCOLOGIQUES (comme edit.html.twig) ===== */
+        .btn-eco-sm {
+            background: linear-gradient(135deg, 
+                var(--eco-primary) 0%, 
+                var(--eco-secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-eco-sm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+            color: white;
+            background: linear-gradient(135deg, 
+                #059669 0%, 
+                #0d9488 100%);
+        }
+        
+        .btn-eco-outline {
+            background: white;
+            color: var(--eco-secondary);
+            border: 2px solid var(--eco-light);
+            border-radius: 15px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-eco-outline:hover {
+            background: var(--eco-light);
+            border-color: var(--eco-primary);
+            color: var(--eco-dark);
+            transform: translateY(-3px);
+        }
+        
+        /* ===== EN-TÊTE DE PAGE ÉCOLOGIQUE ===== */
+        .page-header-eco {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.1) 0%, 
+                rgba(13, 148, 136, 0.1) 100%);
+            border-radius: 25px;
+            padding: 2.5rem 2rem;
+            margin-bottom: 2rem;
+            border: 3px solid var(--eco-light);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page-header-eco::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--eco-primary), 
+                var(--eco-accent), 
+                var(--eco-primary), 
+                transparent);
+            animation: ecoFlow 4s linear infinite;
+        }
+        
+        @keyframes ecoFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .header-title-eco {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, 
+                var(--eco-primary) 0%, 
+                var(--eco-secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 15px rgba(16, 185, 129, 0.1);
+            font-weight: 700;
+        }
+        
+        /* ===== BARRE DE RECHERCHE AMÉLIORÉE ===== */
+        .search-container-eco {
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            border: 3px solid var(--eco-light);
+            padding: 0.8rem 1.5rem 0.8rem 3rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
+        }
+        
+        .search-container-eco:focus-within {
+            border-color: var(--eco-primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1),
+                        0 8px 25px rgba(16, 185, 129, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .search-icon-eco {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--eco-primary);
+            font-size: 1.1rem;
+            z-index: 2;
+        }
+        
+        .search-input-eco {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 1rem;
+            color: var(--eco-text);
+            background: transparent;
+            padding-left: 0.5rem;
+        }
+        
+        .search-input-eco::placeholder {
+            color: #9ca3af;
+            font-style: italic;
+        }
+        
+        .search-clear-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+            padding: 0.3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .search-clear-btn:hover {
+            background: #f3f4f6;
+            color: var(--eco-secondary);
+        }
+        
+        .search-container-eco:focus-within .search-clear-btn {
+            opacity: 1;
+        }
+        
+        /* ===== SELECT ÉCOLOGIQUE ===== */
+        .select-eco {
+            background: white;
+            border: 3px solid var(--eco-light);
+            border-radius: 15px;
+            padding: 0.6rem 2.5rem 0.6rem 1rem;
+            color: var(--eco-text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2310b981' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px 12px;
+        }
+        
+        .select-eco:focus {
+            border-color: var(--eco-primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            outline: none;
+        }
+        
+        .select-eco:hover {
+            border-color: var(--eco-primary);
+        }
+        
+        /* ===== TABLEAU ÉCOLOGIQUE ===== */
+        .table-eco {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid var(--eco-light);
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.1);
+        }
+        
+        .table-eco thead {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.05) 0%, 
+                rgba(167, 243, 208, 0.05) 100%);
+            border-bottom: 2px solid var(--eco-light);
+        }
+        
+        .table-eco th {
+            color: var(--eco-dark);
+            font-weight: 700;
+            padding: 1.2rem 1rem;
+            border: none;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+        
+        .table-eco td {
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid #d1fae5;
+            vertical-align: middle;
+        }
+        
+        .table-eco tbody tr {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .table-eco tbody tr:hover {
+            background: rgba(167, 243, 208, 0.05);
+            transform: translateX(8px);
+        }
+        
+        /* ===== ACTIONS AMÉLIORÉES ===== */
+        .actions-container {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .action-btn-enhanced {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+        
+        .action-btn-enhanced::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .action-btn-enhanced:hover::before {
+            opacity: 1;
+        }
+        
+        .action-btn-enhanced:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .action-btn-view {
+            background: linear-gradient(135deg, 
+                rgba(34, 211, 238, 0.15) 0%, 
+                rgba(34, 211, 238, 0.25) 100%);
+            color: #0e7490;
+            border-color: rgba(34, 211, 238, 0.4);
+        }
+        
+        .action-btn-edit {
+            background: linear-gradient(135deg, 
+                rgba(245, 158, 11, 0.15) 0%, 
+                rgba(245, 158, 11, 0.25) 100%);
+            color: #92400e;
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+        
+        .action-btn-delete {
+            background: linear-gradient(135deg, 
+                rgba(239, 68, 68, 0.15) 0%, 
+                rgba(239, 68, 68, 0.25) 100%);
+            color: #991b1b;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        
+        .action-btn-view:hover {
+            background: linear-gradient(135deg, 
+                #22d3ee 0%, 
+                #0ea5e9 100%);
+            color: white;
+            border-color: #22d3ee;
+        }
+        
+        .action-btn-edit:hover {
+            background: linear-gradient(135deg, 
+                #f59e0b 0%, 
+                #d97706 100%);
+            color: white;
+            border-color: #f59e0b;
+        }
+        
+        .action-btn-delete:hover {
+            background: linear-gradient(135deg, 
+                #ef4444 0%, 
+                #dc2626 100%);
+            color: white;
+            border-color: #ef4444;
+        }
+        
+        .action-tooltip {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--eco-dark);
+            color: white;
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid var(--eco-dark);
+        }
+        
+        .action-btn-enhanced:hover .action-tooltip {
+            opacity: 1;
+            visibility: visible;
+            top: -40px;
+        }
+        
+        /* ===== STATISTIQUES ÉCOLOGIQUES ===== */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            border: 3px solid var(--eco-light);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.15);
+            border-color: var(--eco-primary);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.1) 0%, 
+                rgba(167, 243, 208, 0.2) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+        
+        .stat-icon i {
+            font-size: 1.8rem;
+            color: var(--eco-primary);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, 
+                var(--eco-primary) 0%, 
+                var(--eco-secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* ===== BARRE DE PROGRESSION NATURELLE ===== */
+        .progress-eco {
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+        
+        .progress-bar-eco {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background: linear-gradient(90deg, 
+                #a7f3d0, 
+                #34d399, 
+                #10b981);
+        }
+        
+        .progress-bar-eco::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.4), 
+                transparent);
+            animation: leafShimmer 2s infinite;
+        }
+        
+        @keyframes leafShimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* ===== ANIMATIONS D'ENTRÉE (comme edit.html.twig) ===== */
+        .eco-element {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: ecoEnter 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes ecoEnter {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Délais d'animation */
+        .eco-element:nth-child(1) { animation-delay: 0.1s; }
+        .eco-element:nth-child(2) { animation-delay: 0.2s; }
+        .eco-element:nth-child(3) { animation-delay: 0.3s; }
+        .eco-element:nth-child(4) { animation-delay: 0.4s; }
+        
+        /* ===== FILTRES ÉCOLOGIQUES ===== */
+        .filter-badge {
+            background: linear-gradient(135deg, 
+                rgba(167, 243, 208, 0.2) 0%, 
+                rgba(134, 239, 172, 0.2) 100%);
+            color: var(--eco-dark);
+            border: 2px solid var(--eco-light);
+            border-radius: 20px;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .filter-badge:hover {
+            background: rgba(167, 243, 208, 0.3);
+            border-color: var(--eco-primary);
+            transform: translateY(-2px);
+        }
+        
+        .filter-badge.active {
+            background: linear-gradient(135deg, 
+                var(--eco-primary) 0%, 
+                var(--eco-secondary) 100%);
+            color: white;
+            border-color: var(--eco-primary);
+        }
+        
+        /* ===== PAGINATION ÉCOLOGIQUE ===== */
+        .pagination-eco {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .page-item-eco {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border: 2px solid var(--eco-light);
+            color: var(--eco-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .page-item-eco:hover {
+            background: var(--eco-light);
+            border-color: var(--eco-primary);
+            color: var(--eco-dark);
+            transform: translateY(-2px);
+        }
+        
+        .page-item-eco.active {
+            background: linear-gradient(135deg, 
+                var(--eco-primary) 0%, 
+                var(--eco-secondary) 100%);
+            color: white;
+            border-color: var(--eco-primary);
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header-title-eco {
+                font-size: 1.8rem;
+            }
+            
+            .page-header-eco {
+                padding: 1.5rem 1rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-responsive {
+                border-radius: 15px;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .actions-container {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+            
+            .action-btn-enhanced {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* ===== ICÔNES ÉCOLOGIQUES ===== */
+        .eco-icon {
+            color: var(--eco-primary);
+            filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.2));
+        }
+        
+        /* ===== ANIMATIONS SPÉCIFIQUES ===== */
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--eco-primary), var(--eco-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .capacity-gauge {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .gauge-circle {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(229, 231, 235, 0.3);
+            stroke-width: 8;
+        }
+        
+        .gauge-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+        
+        .gauge-low { stroke: var(--eco-primary); }
+        .gauge-medium { stroke: #f59e0b; }
+        .gauge-high { stroke: #ef4444; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<!-- Éléments naturels animés (comme edit.html.twig) -->
+<div class="leaves-container" id="leaves"></div>
+<div class="water-drop" style="top: 20%; left: 10%;"></div>
+<div class="water-drop" style="top: 60%; right: 15%; animation-delay: 1s;"></div>
+<div class="water-drop" style="top: 40%; left: 20%; animation-delay: 2s;"></div>
+
+<div class="container py-4">
+    <!-- En-tête de page -->
+    <div class="page-header-eco eco-element">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="header-title-eco mb-3">
+                    <i class="fas fa-recycle me-3"></i>
+                    Points de Recyclage
+                </h1>
+                <p class="text-emerald-700 lead mb-0">
+                    <i class="fas fa-leaf eco-icon me-2"></i>
+                    Gestion écologique des points de collecte dans votre région
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="{{ path('app_point_recyclage_new') }}" class="btn-eco-sm btn-lg">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    Nouveau Point
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistiques -->
+    <div class="stats-container eco-element">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="stat-value">{{ point_recyclages|length }}</div>
+            <h6 class="text-emerald-700 fw-bold mb-0">Points Totaux</h6>
+            <p class="text-emerald-600 small mb-0">Actifs dans le système</p>
+        </div>
+        
+        {% set total_capacity = 0 %}
+        {% set current_capacity = 0 %}
+        {% set active_points = 0 %}
+        {% for point in point_recyclages %}
+            {% set total_capacity = total_capacity + point.capaciteMax %}
+            {% set current_capacity = current_capacity + point.capaciteActuelle %}
+            {% if point.statut == 'actif' %}
+                {% set active_points = active_points + 1 %}
+            {% endif %}
+        {% endfor %}
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-weight-hanging"></i>
+            </div>
+            <div class="stat-value">{{ (current_capacity/1000)|number_format(1) }}T</div>
+            <h6 class="text-emerald-700 fw-bold mb-0">Déchets Collectés</h6>
+            <p class="text-emerald-600 small mb-0">Capacité totale : {{ (total_capacity/1000)|number_format(1) }}T</p>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-value">{{ (active_points/point_recyclages|length * 100)|round }}%</div>
+            <h6 class="text-emerald-700 fw-bold mb-0">Points Actifs</h6>
+            <p class="text-emerald-600 small mb-0">{{ active_points }} sur {{ point_recyclages|length }} points</p>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-tachometer-alt"></i>
+            </div>
+            <div class="stat-value">
+                {% if total_capacity > 0 %}
+                    {{ ((current_capacity / total_capacity) * 100)|round }}%
+                {% else %}
+                    0%
                 {% endif %}
-            </td>
-            <!-- ... reste du code ... -->
-        </tr>
-    {% endfor %}
-</tbody>
+            </div>
+            <h6 class="text-emerald-700 fw-bold mb-0">Taux de Remplissage</h6>
+            <p class="text-emerald-600 small mb-0">Moyenne globale</p>
+        </div>
+    </div>
+    
+    <!-- Barre de recherche et filtres -->
+    <div class="row mb-4 eco-element">
+        <div class="col-md-8">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="filter-badge active" onclick="filterAll()">
+                    <i class="fas fa-layer-group eco-icon"></i>
+                    Tous ({{ point_recyclages|length }})
+                </span>
+                <span class="filter-badge" onclick="filterByStatus('actif')">
+                    <i class="fas fa-circle text-success me-1"></i>
+                    Actif <span class="badge bg-emerald-100 text-emerald-800 ms-2">{{ active_points }}</span>
+                </span>
+                <span class="filter-badge" onclick="filterByStatus('maintenance')">
+                    <i class="fas fa-circle text-warning me-1"></i>
+                    Maintenance <span class="badge bg-amber-100 text-amber-800 ms-2">
+                        {% set maintenance_points = point_recyclages|filter(p => p.statut == 'maintenance')|length %}
+                        {{ maintenance_points }}
+                    </span>
+                </span>
+                <span class="filter-badge" onclick="filterByStatus('sature')">
+                    <i class="fas fa-circle text-danger me-1"></i>
+                    Saturé <span class="badge bg-rose-100 text-rose-800 ms-2">
+                        {% set saturated_points = point_recyclages|filter(p => p.statut == 'sature')|length %}
+                        {{ saturated_points }}
+                    </span>
+                </span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex gap-2">
+                <div class="search-container-eco flex-grow-1">
+                    <i class="fas fa-search search-icon-eco"></i>
+                    <input type="text" 
+                           class="search-input-eco" 
+                           placeholder="Rechercher un point..." 
+                           id="searchInput">
+                    <button type="button" class="search-clear-btn" id="clearSearch">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <select class="select-eco" id="sortSelect">
+                    <option value="name">Nom</option>
+                    <option value="capacity">Capacité</option>
+                    <option value="status">Statut</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tableau principal -->
+    <div class="eco-card overflow-hidden eco-element">
+        <div class="card-header-eco">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-emerald-800 fw-bold">
+                    <i class="fas fa-list eco-icon me-2"></i>
+                    Liste des Points de Recyclage
+                </h5>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-emerald-600 small">
+                        <i class="fas fa-sort me-1"></i>
+                        Trier par:
+                    </span>
+                    <select class="select-eco" id="tableSortSelect">
+                        <option value="name">Nom</option>
+                        <option value="capacity">Capacité</option>
+                        <option value="status">Statut</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-eco mb-0" id="pointsTable">
+                <thead>
+                    <tr>
+                        <th class="ps-4">
+                            <i class="fas fa-hashtag eco-icon me-2"></i>
+                            Point
+                        </th>
+                        <th>
+                            <i class="fas fa-map-marker-alt eco-icon me-2"></i>
+                            Localisation
+                        </th>
+                        <th class="text-center">
+                            <i class="fas fa-chart-pie eco-icon me-2"></i>
+                            Capacité
+                        </th>
+                        <th class="text-center">
+                            <i class="fas fa-bullseye eco-icon me-2"></i>
+                            Statut
+                        </th>
+                        <th class="text-center">
+                            <i class="fas fa-tachometer-alt eco-icon me-2"></i>
+                            Remplissage
+                        </th>
+                        <th class="pe-4 text-center">
+                            <i class="fas fa-cogs eco-icon me-2"></i>
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for point in point_recyclages %}
+                        {% set taux = point.capaciteMax > 0 ? 
+                            ((point.capaciteActuelle / point.capaciteMax) * 100)|round(1) : 0 %}
+                        
+                        <tr class="eco-element" data-status="{{ point.statut }}">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <div class="bg-emerald-100 text-emerald-600 rounded-circle p-2">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold text-emerald-900">{{ point.nomPoint }}</h6>
+                                        <small class="text-emerald-600">ID: #{{ point.id }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-emerald-800">
+                                    <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                    {{ point.adresse|slice(0, 40) }}{{ point.adresse|length > 40 ? '...' : '' }}
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <div class="fw-bold text-emerald-700">
+                                    {{ point.capaciteActuelle|number_format(0) }} / {{ point.capaciteMax|number_format(0) }} kg
+                                </div>
+                                <div class="progress-eco mt-2">
+                                    <div class="progress-bar-eco" 
+                                         style="width: {{ taux }}%;
+                                                {% if taux >= 90 %}background: linear-gradient(90deg, #fecaca, #f87171, #ef4444);
+                                                {% elseif taux >= 80 %}background: linear-gradient(90deg, #fef3c7, #fbbf24, #f59e0b);
+                                                {% else %}background: linear-gradient(90deg, #a7f3d0, #34d399, #10b981);{% endif %}">
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge-status 
+                                    {% if point.statut == 'actif' %}badge-active
+                                    {% elseif point.statut == 'maintenance' %}badge-maintenance
+                                    {% elseif point.statut == 'sature' %}badge-sature
+                                    {% else %}badge-inactive{% endif %}">
+                                    <i class="fas 
+                                        {% if point.statut == 'actif' %}fa-check-circle
+                                        {% elseif point.statut == 'maintenance' %}fa-tools
+                                        {% elseif point.statut == 'sature' %}fa-exclamation-triangle
+                                        {% else %}fa-pause-circle{% endif %}">
+                                    </i>
+                                    {{ point.statut|upper }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex flex-column align-items-center">
+                                    <div class="fw-bold 
+                                        {% if taux >= 90 %}text-rose-600
+                                        {% elseif taux >= 80 %}text-amber-600
+                                        {% else %}text-emerald-600{% endif %}">
+                                        {{ taux }}%
+                                    </div>
+                                    <div class="capacity-gauge mt-2">
+                                        <svg class="gauge-circle">
+                                            <circle class="gauge-bg" cx="40" cy="40" r="35"></circle>
+                                            <circle class="gauge-fill 
+                                                {% if taux >= 90 %}gauge-high
+                                                {% elseif taux >= 80 %}gauge-medium
+                                                {% else %}gauge-low{% endif %}" 
+                                                cx="40" cy="40" r="35"
+                                                style="stroke-dasharray: {{ taux * 2.2 }} 220">
+                                            </circle>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="pe-4">
+                                <div class="actions-container">
+                                    <a href="{{ path('app_point_recyclage_show', {'id': point.id}) }}" 
+                                       class="action-btn-enhanced action-btn-view"
+                                       title="Voir les détails">
+                                        <i class="fa fa-eye"></i>
+                                        <span class="action-tooltip">Voir détails</span>
+                                    </a>
+                                    <a href="{{ path('app_point_recyclage_edit', {'id': point.id}) }}"
+                                       class="action-btn-enhanced action-btn-edit"
+                                       title="Modifier">
+                                        <i class="fa fa-edit"></i>
+                                        <span class="action-tooltip">Modifier</span>
+                                    </a>
+                                    <form method="post" 
+                                          action="{{ path('app_point_recyclage_delete', {'id': point.id}) }}" 
+                                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce point ?');"
+                                          class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ point.id) }}">
+                                        <button type="submit" 
+                                                class="action-btn-enhanced action-btn-delete"
+                                                title="Supprimer">
+                                            <i class="fa fa-trash"></i>
+                                            <span class="action-tooltip">Supprimer</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr class="eco-element">
+                            <td colspan="6" class="text-center py-5">
+                                <div class="empty-state">
+                                    <i class="fas fa-inbox fa-3x text-emerald-300 mb-3"></i>
+                                    <h4 class="text-emerald-700">Aucun point de recyclage trouvé</h4>
+                                    <p class="text-emerald-600">Commencez par créer votre premier point de recyclage</p>
+                                    <a href="{{ path('app_point_recyclage_new') }}" class="btn-eco-sm mt-3">
+                                        <i class="fas fa-plus-circle me-2"></i>
+                                        Créer un point
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if point_recyclages|length > 10 %}
+        <div class="card-footer border-top bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-emerald-600 small">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Affichage de 1 à {{ point_recyclages|length }} sur {{ point_recyclages|length }} points
+                </div>
+                <div class="pagination-eco">
+                    <span class="page-item-eco disabled">
+                        <i class="fas fa-chevron-left"></i>
+                    </span>
+                    <span class="page-item-eco active">1</span>
+                    <span class="page-item-eco">2</span>
+                    <span class="page-item-eco">
+                        <i class="fas fa-chevron-right"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Création des feuilles flottantes (comme edit.html.twig)
+    function createLeaves() {
+        const container = document.getElementById('leaves');
+        const leafCount = 15;
+        
+        for (let i = 0; i < leafCount; i++) {
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf';
+            
+            const size = Math.random() * 25 + 10;
+            leaf.style.width = `${size}px`;
+            leaf.style.height = `${size}px`;
+            
+            const greens = ['#10b981', '#34d399', '#a7f3d0'];
+            leaf.style.backgroundColor = greens[Math.floor(Math.random() * greens.length)];
+            
+            leaf.style.left = `${Math.random() * 100}vw`;
+            
+            const duration = Math.random() * 8 + 4;
+            const delay = Math.random() * 3;
+            leaf.style.animationDuration = `${duration}s`;
+            leaf.style.animationDelay = `${delay}s`;
+            
+            container.appendChild(leaf);
+        }
+    }
+    
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', function() {
+        createLeaves();
+        
+        // Animation des éléments
+        const elements = document.querySelectorAll('.eco-element');
+        elements.forEach((element, index) => {
+            element.style.animationDelay = `${index * 0.05}s`;
+        });
+        
+        // Gestion de la barre de recherche
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearch');
+        const tableRows = document.querySelectorAll('#pointsTable tbody tr');
+        
+        // Recherche en temps réel
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            
+            // Afficher/masquer le bouton de suppression
+            if (searchTerm.length > 0) {
+                clearSearchBtn.style.opacity = '1';
+                clearSearchBtn.style.visibility = 'visible';
+            } else {
+                clearSearchBtn.style.opacity = '0';
+                clearSearchBtn.style.visibility = 'hidden';
+            }
+            
+            // Filtrer les lignes
+            tableRows.forEach(row => {
+                if (row.querySelector('.empty-state')) return;
+                
+                const pointName = row.querySelector('h6').textContent.toLowerCase();
+                const pointId = row.querySelector('small').textContent.toLowerCase();
+                const pointAddress = row.querySelector('.text-emerald-800').textContent.toLowerCase();
+                
+                const shouldShow = pointName.includes(searchTerm) || 
+                                  pointId.includes(searchTerm) || 
+                                  pointAddress.includes(searchTerm);
+                
+                if (shouldShow) {
+                    row.style.display = '';
+                    row.classList.add('eco-element');
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // Bouton pour effacer la recherche
+        clearSearchBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            searchInput.focus();
+            this.style.opacity = '0';
+            this.style.visibility = 'hidden';
+            
+            // Afficher toutes les lignes
+            tableRows.forEach(row => {
+                if (row.querySelector('.empty-state')) return;
+                row.style.display = '';
+                row.classList.add('eco-element');
+            });
+        });
+        
+        // Tri
+        const sortSelect = document.getElementById('sortSelect');
+        const tableSortSelect = document.getElementById('tableSortSelect');
+        
+        function sortTable(sortBy) {
+            const rows = Array.from(tableRows).filter(row => !row.querySelector('.empty-state'));
+            
+            rows.sort((a, b) => {
+                if (sortBy === 'name') {
+                    const nameA = a.querySelector('h6').textContent.toLowerCase();
+                    const nameB = b.querySelector('h6').textContent.toLowerCase();
+                    return nameA.localeCompare(nameB);
+                } else if (sortBy === 'capacity') {
+                    const capA = parseFloat(a.querySelector('.fw-bold.text-emerald-700').textContent.split('/')[1].replace('kg', '').trim());
+                    const capB = parseFloat(b.querySelector('.fw-bold.text-emerald-700').textContent.split('/')[1].replace('kg', '').trim());
+                    return capB - capA; // Tri descendant
+                } else if (sortBy === 'status') {
+                    const statusA = a.querySelector('.badge-status').textContent.trim();
+                    const statusB = b.querySelector('.badge-status').textContent.trim();
+                    return statusA.localeCompare(statusB);
+                }
+                return 0;
+            });
+            
+            // Réorganiser les lignes
+            const tbody = document.querySelector('#pointsTable tbody');
+            rows.forEach(row => {
+                tbody.appendChild(row);
+            });
+        }
+        
+        sortSelect.addEventListener('change', function() {
+            sortTable(this.value);
+        });
+        
+        tableSortSelect.addEventListener('change', function() {
+            sortTable(this.value);
+            sortSelect.value = this.value; // Synchroniser les deux select
+        });
+        
+        // Filtrage par statut
+        function filterByStatus(status) {
+            // Mettre à jour les badges
+            document.querySelectorAll('.filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filtrer les lignes
+            tableRows.forEach(row => {
+                if (row.querySelector('.empty-state')) return;
+                
+                if (status === 'all') {
+                    row.style.display = '';
+                    row.classList.add('eco-element');
+                } else {
+                    const rowStatus = row.getAttribute('data-status');
+                    if (rowStatus === status) {
+                        row.style.display = '';
+                        row.classList.add('eco-element');
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+        }
+        
+        function filterAll() {
+            filterByStatus('all');
+        }
+        
+        // Exposer les fonctions globalement
+        window.filterByStatus = filterByStatus;
+        window.filterAll = filterAll;
+        
+        // Animation des barres de progression
+        setTimeout(() => {
+            document.querySelectorAll('.progress-bar-eco').forEach(bar => {
+                bar.style.transition = 'width 1.5s ease-out';
+                // La largeur est déjà définie dans le style
+            });
+        }, 500);
+        
+        // Animation des jauges
+        document.querySelectorAll('.gauge-fill').forEach(gauge => {
+            gauge.style.transition = 'stroke-dasharray 2s ease-out';
+            gauge.style.strokeDashoffset = '220';
+            setTimeout(() => {
+                gauge.style.strokeDashoffset = '0';
+            }, 300);
+        });
+        
+        // Effet de survol sur les cartes de statistiques
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Effet de focus sur la barre de recherche
+        searchInput.addEventListener('focus', function() {
+            this.parentElement.style.borderColor = 'var(--eco-primary)';
+            this.parentElement.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.1), 0 8px 25px rgba(16, 185, 129, 0.15)';
+            this.parentElement.style.transform = 'translateY(-2px)';
+        });
+        
+        searchInput.addEventListener('blur', function() {
+            this.parentElement.style.borderColor = 'var(--eco-light)';
+            this.parentElement.style.boxShadow = '0 4px 20px rgba(16, 185, 129, 0.1)';
+            this.parentElement.style.transform = 'translateY(0)';
+        });
+    });
+</script>
+{% endblock %}

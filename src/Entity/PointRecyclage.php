@@ -30,6 +30,11 @@ class PointRecyclage
 
     #[Assert\NotBlank(message: "L'adresse est obligatoire")]
     #[Assert\Length(min: 10, max: 255, minMessage: "L'adresse doit être plus détaillée")]
+    #[Assert\Regex(
+        pattern: '/@/',
+        match: false,
+        message: "❌ ERREUR : L'adresse ne doit pas contenir d'email. Utilisez une adresse physique."
+    )]
     #[ORM\Column(length: 255)]
     private ?string $adresse = null;
 

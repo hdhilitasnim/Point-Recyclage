@@ -1,23 +1,1082 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Modifier le Point de Recyclage{% endblock %}
+{% block title %}🌿 Modifier le Point de Recyclage{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        /* ===== PALETTE ÉCOLOGIQUE ===== */
+        :root {
+            --eco-primary: #10b981;      /* Vert émeraude */
+            --eco-secondary: #0d9488;    /* Vert océan */
+            --eco-light: #a7f3d0;        /* Vert menthe */
+            --eco-dark: #065f46;         /* Vert forêt */
+            --eco-accent: #22d3ee;       /* Bleu ciel */
+            --eco-earth: #d4a574;        /* Terre cuite */
+            --eco-sun: #fbbf24;          /* Jaune soleil */
+            --eco-text: #1f2937;         /* Gris foncé */
+            --eco-bg-light: #f0fdf4;     /* Vert très clair */
+            --eco-bg-white: #ffffff;
+            --eco-success: #10b981;
+            --eco-warning: #f59e0b;
+            --eco-danger: #ef4444;
+            --eco-info: #22d3ee;
+        }
+        
+        /* ===== FOND NATUREL ANIMÉ ===== */
+        body {
+            background: linear-gradient(135deg, 
+                #f0fdf4 0%, 
+                #dcfce7 25%, 
+                #bbf7d0 50%, 
+                #dcfce7 75%, 
+                #f0fdf4 100%);
+            background-size: 400% 400%;
+            animation: natureBG 20s ease infinite;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            color: var(--eco-text);
+        }
+        
+        @keyframes natureBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Feuilles flottantes */
+        .leaves-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .leaf {
+            position: absolute;
+            background: var(--eco-primary);
+            border-radius: 0 50% 0 50%;
+            transform: rotate(45deg);
+            opacity: 0.1;
+            animation: leafFall linear infinite;
+        }
+        
+        @keyframes leafFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Gouttes d'eau */
+        .water-drop {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, 
+                rgba(34, 211, 238, 0.1) 0%, 
+                transparent 70%);
+            border-radius: 50%;
+            animation: waterRipple 4s infinite;
+            z-index: -1;
+        }
+        
+        @keyframes waterRipple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        
+        /* ===== CARTE ÉCOLOGIQUE ===== */
+        .eco-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 32px;
+            border: 3px solid var(--eco-light);
+            box-shadow: 
+                0 20px 60px rgba(16, 185, 129, 0.15),
+                0 8px 32px rgba(16, 185, 129, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transform-style: preserve-3d;
+            animation: ecoFloat 8s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes ecoFloat {
+            0%, 100% { 
+                transform: translateY(0px);
+                box-shadow: 0 20px 60px rgba(16, 185, 129, 0.15);
+            }
+            50% { 
+                transform: translateY(-20px);
+                box-shadow: 0 40px 80px rgba(16, 185, 129, 0.25);
+            }
+        }
+        
+        .eco-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(167, 243, 208, 0.05) 10px,
+                    rgba(167, 243, 208, 0.05) 20px
+                );
+            pointer-events: none;
+        }
+        
+        /* ===== EN-TÊTE ÉCOLOGIQUE ===== */
+        .eco-header {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.1) 0%, 
+                rgba(13, 148, 136, 0.1) 100%);
+            padding: 3rem 2rem;
+            position: relative;
+            border-bottom: 3px solid var(--eco-light);
+            overflow: hidden;
+        }
+        
+        .eco-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--eco-primary), 
+                var(--eco-secondary), 
+                var(--eco-primary), 
+                transparent);
+            animation: ecoFlow 4s linear infinite;
+        }
+        
+        @keyframes ecoFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Logo écologique */
+        .eco-logo {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, 
+                rgba(16, 185, 129, 0.2) 0%, 
+                rgba(167, 243, 208, 0.1) 50%, 
+                transparent 70%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            position: relative;
+            animation: ecoPulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes ecoPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 
+                    0 0 40px rgba(16, 185, 129, 0.3),
+                    inset 0 0 30px rgba(167, 243, 208, 0.2);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 
+                    0 0 60px rgba(16, 185, 129, 0.4),
+                    inset 0 0 40px rgba(167, 243, 208, 0.3);
+            }
+        }
+        
+        .eco-logo::before {
+            content: '';
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border: 2px dashed rgba(16, 185, 129, 0.3);
+            border-radius: 50%;
+            animation: ecoRotate 20s linear infinite;
+        }
+        
+        @keyframes ecoRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .eco-logo i {
+            font-size: 3.5rem;
+            color: var(--eco-primary);
+            filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.3));
+        }
+        
+        /* Titre écologique */
+        .eco-title {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, 
+                var(--eco-primary) 0%, 
+                var(--eco-secondary) 50%, 
+                var(--eco-primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 
+                0 2px 10px rgba(16, 185, 129, 0.1);
+            font-weight: 700;
+        }
+        
+        /* ===== CHAMPS NATURELS ===== */
+        .input-group-eco {
+            position: relative;
+            margin-bottom: 2.5rem;
+        }
+        
+        .input-eco {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #d1fae5;
+            border-radius: 20px;
+            padding: 1.5rem 1.2rem;
+            font-size: 17px;
+            width: 100%;
+            color: var(--eco-text);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                inset 0 2px 8px rgba(0, 0, 0, 0.05),
+                0 4px 20px rgba(16, 185, 129, 0.08);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .input-eco:focus {
+            outline: none;
+            border-color: var(--eco-primary);
+            box-shadow: 
+                inset 0 2px 8px rgba(16, 185, 129, 0.1),
+                0 0 30px rgba(16, 185, 129, 0.15),
+                0 8px 32px rgba(16, 185, 129, 0.1);
+            background: white;
+            transform: translateY(-3px);
+        }
+        
+        .input-eco::placeholder {
+            color: #9ca3af;
+            font-style: italic;
+        }
+        
+        /* Labels flottants */
+        .label-eco {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.2rem;
+            color: #6b7280;
+            font-size: 17px;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0 1rem;
+            background: transparent;
+            font-weight: 500;
+        }
+        
+        .input-eco:focus + .label-eco,
+        .input-eco:not(:placeholder-shown) + .label-eco {
+            top: -0.8rem;
+            left: 1rem;
+            font-size: 14px;
+            color: var(--eco-secondary);
+            background: white;
+            padding: 0.3rem 1.2rem;
+            border-radius: 15px;
+            border: 2px solid #d1fae5;
+            font-weight: 600;
+        }
+        
+        /* Ligne de croissance */
+        .eco-growth-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                var(--eco-primary), 
+                var(--eco-accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .input-eco:focus ~ .eco-growth-line {
+            transform: scaleX(1);
+        }
+        
+        /* ===== VISUALISATION DE CAPACITÉ ÉCOLOGIQUE ===== */
+        .capacity-visual-eco {
+            background: linear-gradient(135deg, 
+                rgba(240, 253, 244, 0.9) 0%, 
+                rgba(220, 252, 231, 0.9) 100%);
+            border: 3px solid var(--eco-light);
+            border-radius: 25px;
+            padding: 2.5rem;
+            margin: 2.5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .capacity-visual-eco::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: conic-gradient(
+                from 0deg at 50% 50%,
+                rgba(16, 185, 129, 0.1) 0deg,
+                rgba(13, 148, 136, 0.1) 90deg,
+                rgba(167, 243, 208, 0.1) 180deg,
+                rgba(34, 211, 238, 0.1) 270deg,
+                rgba(16, 185, 129, 0.1) 360deg
+            );
+            animation: rotateConic 20s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes rotateConic {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Jauge circulaire écologique */
+        .gauge-eco {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            position: relative;
+            filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.2));
+        }
+        
+        .gauge-circle-eco {
+            transform: rotate(-90deg);
+        }
+        
+        .gauge-bg-eco {
+            fill: none;
+            stroke: rgba(229, 231, 235, 0.8);
+            stroke-width: 12;
+        }
+        
+        .gauge-fill-eco {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 0 565;
+            transition: stroke-dasharray 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* ===== BOUTONS ÉCOLOGIQUES ===== */
+        .btn-eco {
+            background: linear-gradient(135deg, 
+                var(--eco-primary) 0%, 
+                var(--eco-secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 1.2rem 3rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 30px rgba(16, 185, 129, 0.3),
+                0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+        
+        .btn-eco:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 15px 40px rgba(16, 185, 129, 0.4),
+                0 8px 25px rgba(16, 185, 129, 0.3);
+            background: linear-gradient(135deg, 
+                #059669 0%, 
+                #0d9488 100%);
+        }
+        
+        .btn-eco::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.3), 
+                transparent);
+            transition: left 0.7s;
+        }
+        
+        .btn-eco:hover::before {
+            left: 100%;
+        }
+        
+        /* Bouton secondaire */
+        .btn-eco-secondary {
+            background: white;
+            color: var(--eco-secondary);
+            border: 3px solid var(--eco-light);
+            border-radius: 25px;
+            padding: 1rem 2.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-eco-secondary:hover {
+            background: var(--eco-light);
+            border-color: var(--eco-primary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.15);
+        }
+        
+        /* ===== BARRE DE PROGRESSION NATURELLE ===== */
+        .eco-progress {
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+        
+        .eco-progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: linear-gradient(90deg, 
+                var(--eco-light), 
+                var(--eco-primary), 
+                var(--eco-secondary));
+            width: 0%;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .eco-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.4), 
+                transparent);
+            animation: leafShimmer 2s infinite;
+        }
+        
+        @keyframes leafShimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* ===== PRÉVISUALISATION ÉCOLOGIQUE ===== */
+        .eco-preview {
+            background: linear-gradient(135deg, 
+                rgba(167, 243, 208, 0.1) 0%, 
+                rgba(134, 239, 172, 0.1) 100%);
+            border: 3px solid var(--eco-light);
+            border-radius: 25px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* ===== ANIMATIONS D'ENTRÉE ===== */
+        .eco-element {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: ecoEnter 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes ecoEnter {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* ===== BADGES ÉCOLOGIQUES ===== */
+        .eco-badge {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.1) 0%, 
+                rgba(13, 148, 136, 0.1) 100%);
+            color: var(--eco-secondary);
+            border: 2px solid var(--eco-light);
+            border-radius: 20px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .badge-status {
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: 600;
+            border: 2px solid;
+        }
+        
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+        
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+        
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+        
+        .badge-secondary {
+            background: rgba(156, 163, 175, 0.1);
+            color: #374151;
+            border-color: #d1d5db;
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .eco-card {
+                margin: 1rem;
+                border-radius: 25px;
+            }
+            
+            .eco-title {
+                font-size: 2rem;
+            }
+            
+            .eco-logo {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .eco-logo i {
+                font-size: 2.5rem;
+            }
+            
+            .gauge-eco {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .btn-eco {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+        }
+        
+        /* ===== ICÔNES ÉCOLOGIQUES ===== */
+        .eco-icon {
+            color: var(--eco-primary);
+            filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.2));
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
-<div class="container">
+<!-- Éléments naturels animés -->
+<div class="leaves-container" id="leaves"></div>
+<div class="water-drop" style="top: 20%; left: 10%;"></div>
+<div class="water-drop" style="top: 60%; right: 15%; animation-delay: 1s;"></div>
+<div class="water-drop" style="top: 40%; left: 20%; animation-delay: 2s;"></div>
+
+<div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card shadow">
-                <div class="card-header bg-warning text-dark">
-                    <h2 class="h4 mb-0">
-                        <i class="bi bi-pencil"></i>
-                        Modifier le Point de Recyclage
-                    </h2>
+        <div class="col-xl-8 col-lg-10">
+            <!-- Carte Écologique -->
+            <div class="eco-card">
+                <!-- En-tête -->
+                <div class="eco-header text-center">
+                    <div class="eco-logo">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h1 class="eco-title fw-bold mb-3">MODIFICATION DU POINT</h1>
+                    <p class="text-emerald-700 mb-0">
+                        <i class="fas fa-sync-alt eco-icon me-2"></i>
+                        Mise à jour des données en temps réel
+                    </p>
+                    <div class="mt-4">
+                        <span class="eco-badge">
+                            <i class="fas fa-fingerprint eco-icon"></i>
+                            ID: <span class="fw-bold">{{ point_recyclage.id }}</span>
+                        </span>
+                    </div>
                 </div>
-                <div class="card-body">
-                    {{ include('point_recyclage/_form.html.twig') }}
+                
+                <!-- Corps du formulaire -->
+                <div class="p-4 p-lg-5">
+                    <!-- Aperçu écologique -->
+                    <div class="capacity-visual-eco eco-element">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="text-emerald-800 fw-bold mb-3">
+                                    <i class="fas fa-chart-line eco-icon me-2"></i>
+                                    État actuel du point
+                                </h5>
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-emerald-700">Statut:</span>
+                                        <span class="badge-status 
+                                            {% if point_recyclage.statut == 'actif' %}badge-success
+                                            {% elseif point_recyclage.statut == 'sature' %}badge-danger
+                                            {% elseif point_recyclage.statut == 'maintenance' %}badge-warning
+                                            {% else %}badge-secondary{% endif %}">
+                                            {{ point_recyclage.statut|upper }}
+                                        </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-emerald-700">Capacité actuelle:</span>
+                                        <span class="fw-bold text-emerald-600">
+                                            {{ point_recyclage.capaciteActuelle|number_format(0) }} kg
+                                        </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-emerald-700">Taux de remplissage:</span>
+                                        <span class="fw-bold 
+                                            {% if ((point_recyclage.capaciteActuelle / point_recyclage.capaciteMax) * 100) >= 90 %}text-rose-600
+                                            {% elseif ((point_recyclage.capaciteActuelle / point_recyclage.capaciteMax) * 100) >= 80 %}text-amber-600
+                                            {% else %}text-emerald-600{% endif %}">
+                                            {% if point_recyclage.capaciteMax > 0 %}
+                                                {{ ((point_recyclage.capaciteActuelle / point_recyclage.capaciteMax) * 100)|round(1) }}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-center mt-4 mt-md-0">
+                                <div class="gauge-eco">
+                                    <svg class="gauge-circle-eco" viewBox="0 0 180 180">
+                                        <circle class="gauge-bg-eco" cx="90" cy="90" r="80"></circle>
+                                        <circle class="gauge-fill-eco" 
+                                            cx="90" cy="90" r="80"
+                                            stroke="url(#gaugeGradient)"
+                                            data-percentage="
+                                                {% if point_recyclage.capaciteMax > 0 %}
+                                                    {{ ((point_recyclage.capaciteActuelle / point_recyclage.capaciteMax) * 100)|round(1) }}
+                                                {% else %}
+                                                    0
+                                                {% endif %}">
+                                        </circle>
+                                    </svg>
+                                    <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                        <div class="display-4 fw-bold text-emerald-600">
+                                            {% if point_recyclage.capaciteMax > 0 %}
+                                                {{ ((point_recyclage.capaciteActuelle / point_recyclage.capaciteMax) * 100)|round(1) }}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </div>
+                                        <div class="small text-emerald-500 mt-1">remplissage</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Formulaire -->
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    
+                        <!-- Nom du point -->
+                        <div class="input-group-eco eco-element">
+                            {{ form_widget(form.nomPoint, {
+                                'attr': {
+                                    'class': 'input-eco',
+                                    'placeholder': ' ',
+                                    'id': 'nomPoint'
+                                }
+                            }) }}
+                            {{ form_label(form.nomPoint, 'Nom du point', {
+                                'label_attr': {'class': 'label-eco'}
+                            }) }}
+                            <div class="eco-growth-line"></div>
+                            <div class="mt-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <small class="text-emerald-600">
+                                        <i class="fas fa-spell-check eco-icon me-1"></i>
+                                        Qualité du nom
+                                    </small>
+                                    <small id="nomQuality" class="fw-bold text-emerald-700">0%</small>
+                                </div>
+                                <div class="eco-progress">
+                                    <div id="nomStrength" class="eco-progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Adresse -->
+                        <div class="input-group-eco eco-element">
+                            {{ form_widget(form.adresse, {
+                                'attr': {
+                                    'class': 'input-eco',
+                                    'placeholder': ' ',
+                                    'rows': 3,
+                                    'id': 'adresse'
+                                }
+                            }) }}
+                            {{ form_label(form.adresse, 'Adresse complète', {
+                                'label_attr': {'class': 'label-eco'}
+                            }) }}
+                            <div class="eco-growth-line"></div>
+                            <div class="form-help mt-3">
+                                <i class="fas fa-map-marker-alt eco-icon me-2"></i>
+                                <small class="text-emerald-600">
+                                    Format: Numéro + Rue + Ville
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Capacités -->
+                        <div class="row eco-element">
+                            <div class="col-md-6">
+                                <div class="input-group-eco">
+                                    {{ form_widget(form.capaciteMax, {
+                                        'attr': {
+                                            'class': 'input-eco',
+                                            'placeholder': ' ',
+                                            'min': '0.01',
+                                            'step': '0.01',
+                                            'id': 'capaciteMax'
+                                        }
+                                    }) }}
+                                    {{ form_label(form.capaciteMax, 'Capacité maximale (kg)', {
+                                        'label_attr': {'class': 'label-eco'}
+                                    }) }}
+                                    <div class="eco-growth-line"></div>
+                                    <div class="form-help mt-3">
+                                        <i class="fas fa-weight-hanging eco-icon me-2"></i>
+                                        <small class="text-emerald-600">Volume total supporté</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="input-group-eco">
+                                    {{ form_widget(form.capaciteActuelle, {
+                                        'attr': {
+                                            'class': 'input-eco',
+                                            'placeholder': ' ',
+                                            'min': '0',
+                                            'step': '0.01',
+                                            'id': 'capaciteActuelle'
+                                        }
+                                    }) }}
+                                    {{ form_label(form.capaciteActuelle, 'Capacité actuelle (kg)', {
+                                        'label_attr': {'class': 'label-eco'}
+                                    }) }}
+                                    <div class="eco-growth-line"></div>
+                                    <div class="form-help mt-3">
+                                        <i class="fas fa-tachometer-alt eco-icon me-2"></i>
+                                        <small class="text-emerald-600">Niveau actuel</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Prévisualisation en temps réel -->
+                        <div id="realtimePreview" class="eco-preview eco-element" style="display: none;">
+                            <div class="text-center mb-4">
+                                <h5 class="text-emerald-800 fw-bold mb-1">
+                                    <i class="fas fa-chart-pie eco-icon me-2"></i>
+                                    PRÉVISUALISATION EN TEMPS RÉEL
+                                </h5>
+                                <p class="text-emerald-600 mb-0">Taux de remplissage calculé automatiquement</p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="text-emerald-700">Nouveau taux:</span>
+                                <span id="previewPercentage" class="display-5 fw-bold text-emerald-600">0%</span>
+                            </div>
+                            <div class="eco-progress" style="height: 15px; border-radius: 8px;">
+                                <div id="previewProgress" class="eco-progress-fill"></div>
+                            </div>
+                            <div id="previewStatus" class="text-center mt-4">
+                                <span class="badge bg-emerald-100 text-emerald-800 border border-emerald-300 px-4 py-2 rounded-pill">
+                                    <i class="fas fa-calculator eco-icon me-2"></i>
+                                    Calcul en cours...
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Information sur le statut -->
+                        <div class="eco-element mt-4">
+                            <div class="alert bg-emerald-50 border-emerald-200">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-info-circle fa-2x text-emerald-500 me-4"></i>
+                                    <div>
+                                        <h6 class="fw-bold text-emerald-800 mb-2">
+                                            <i class="fas fa-cogs eco-icon me-2"></i>
+                                            Calcul automatique du statut
+                                        </h6>
+                                        <p class="text-emerald-700 mb-0 small">
+                                            Le statut est mis à jour automatiquement selon le taux de remplissage.
+                                            <span class="fw-bold text-emerald-600">Actif</span> (0-79%), 
+                                            <span class="fw-bold text-amber-600">Maintenance</span> (80-89%), 
+                                            <span class="fw-bold text-rose-600">Saturé</span> (90-100%)
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Boutons d'action -->
+                        <div class="form-actions eco-element mt-5">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-4">
+                                <a href="{{ path('app_point_recyclage_index') }}" class="btn-eco-secondary btn-lg">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Retour à la liste
+                                </a>
+                                <button type="submit" class="btn-eco btn-lg">
+                                    <i class="fas fa-save me-2"></i>
+                                    Sauvegarder les modifications
+                                </button>
+                            </div>
+                        </div>
+                    
+                    {{ form_end(form) }}
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    // Création des feuilles animées
+    function createLeaves() {
+        const container = document.getElementById('leaves');
+        const leafCount = 15;
+        
+        for (let i = 0; i < leafCount; i++) {
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf';
+            
+            // Taille aléatoire
+            const size = Math.random() * 30 + 10;
+            leaf.style.width = `${size}px`;
+            leaf.style.height = `${size}px`;
+            
+            // Couleur aléatoire (tons de vert)
+            const greens = ['#10b981', '#34d399', '#a7f3d0', '#6ee7b7'];
+            leaf.style.backgroundColor = greens[Math.floor(Math.random() * greens.length)];
+            
+            // Position aléatoire
+            leaf.style.left = `${Math.random() * 100}vw`;
+            
+            // Animation
+            const duration = Math.random() * 10 + 5;
+            const delay = Math.random() * 5;
+            leaf.style.animationDuration = `${duration}s`;
+            leaf.style.animationDelay = `${delay}s`;
+            
+            container.appendChild(leaf);
+        }
+    }
+    
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', function() {
+        createLeaves();
+        
+        // Animer la jauge
+        const gauge = document.querySelector('.gauge-fill-eco');
+        if (gauge) {
+            const percentage = parseFloat(gauge.getAttribute('data-percentage'));
+            const circumference = 2 * Math.PI * 80;
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            gauge.style.strokeDasharray = `${circumference} ${circumference}`;
+            gauge.style.strokeDashoffset = offset;
+            
+            // Gradient pour la jauge
+            const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+            gradient.id = 'gaugeGradient';
+            gradient.setAttribute('x1', '0%');
+            gradient.setAttribute('y1', '0%');
+            gradient.setAttribute('x2', '100%');
+            gradient.setAttribute('y2', '100%');
+            
+            const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop1.setAttribute('offset', '0%');
+            stop1.setAttribute('stop-color', percentage >= 90 ? '#ef4444' : percentage >= 80 ? '#f59e0b' : '#10b981');
+            
+            const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop2.setAttribute('offset', '100%');
+            stop2.setAttribute('stop-color', percentage >= 90 ? '#dc2626' : percentage >= 80 ? '#d97706' : '#059669');
+            
+            gradient.appendChild(stop1);
+            gradient.appendChild(stop2);
+            
+            const svg = document.querySelector('svg');
+            if (svg) {
+                const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                defs.appendChild(gradient);
+                svg.insertBefore(defs, svg.firstChild);
+            }
+        }
+        
+        // Gestion des capacités en temps réel
+        const capaciteMax = document.getElementById('{{ form.capaciteMax.vars.id }}');
+        const capaciteActuelle = document.getElementById('{{ form.capaciteActuelle.vars.id }}');
+        const previewDiv = document.getElementById('realtimePreview');
+        const previewPercentage = document.getElementById('previewPercentage');
+        const previewProgress = document.getElementById('previewProgress');
+        const previewStatus = document.getElementById('previewStatus');
+        
+        function updateRealtimePreview() {
+            const max = parseFloat(capaciteMax.value) || 0;
+            const current = parseFloat(capaciteActuelle.value) || 0;
+            
+            if (max > 0) {
+                const percentage = (current / max) * 100;
+                previewPercentage.textContent = percentage.toFixed(1) + '%';
+                previewProgress.style.width = Math.min(percentage, 100) + '%';
+                
+                // Mettre à jour le gradient de la barre
+                if (percentage >= 90) {
+                    previewProgress.style.background = 'linear-gradient(90deg, #fecaca, #f87171, #ef4444)';
+                } else if (percentage >= 80) {
+                    previewProgress.style.background = 'linear-gradient(90deg, #fef3c7, #fbbf24, #f59e0b)';
+                } else {
+                    previewProgress.style.background = 'linear-gradient(90deg, #a7f3d0, #34d399, #10b981)';
+                }
+                
+                // Mettre à jour le statut
+                let statusText, statusClass, statusIcon;
+                if (percentage >= 90) {
+                    statusText = 'SATURÉ';
+                    statusClass = 'rose';
+                    statusIcon = 'fa-exclamation-triangle';
+                } else if (percentage >= 80) {
+                    statusText = 'MAINTENANCE';
+                    statusClass = 'amber';
+                    statusIcon = 'fa-tools';
+                } else if (percentage > 0) {
+                    statusText = 'ACTIF';
+                    statusClass = 'emerald';
+                    statusIcon = 'fa-check-circle';
+                } else {
+                    statusText = 'INACTIF';
+                    statusClass = 'slate';
+                    statusIcon = 'fa-pause-circle';
+                }
+                
+                previewStatus.innerHTML = `
+                    <span class="badge bg-${statusClass}-100 text-${statusClass}-800 border border-${statusClass}-300 px-4 py-2 rounded-pill">
+                        <i class="fas ${statusIcon} me-2"></i>
+                        ${statusText}
+                    </span>
+                `;
+                
+                previewDiv.style.display = 'block';
+            }
+        }
+        
+        // Écouter les changements
+        capaciteMax.addEventListener('input', updateRealtimePreview);
+        capaciteActuelle.addEventListener('input', updateRealtimePreview);
+        
+        // Indicateur de qualité pour le nom
+        const nomInput = document.getElementById('{{ form.nomPoint.vars.id }}');
+        const nomStrength = document.getElementById('nomStrength');
+        const nomQuality = document.getElementById('nomQuality');
+        
+        nomInput.addEventListener('input', function() {
+            const value = this.value;
+            let quality = 0;
+            
+            if (value.length >= 3) quality += 20;
+            if (value.length >= 6) quality += 20;
+            if (/[A-Z]/.test(value)) quality += 20;
+            if (/\s/.test(value)) quality += 20;
+            if (/[0-9]/.test(value)) quality += 20;
+            
+            quality = Math.min(100, quality);
+            nomStrength.style.width = quality + '%';
+            nomQuality.textContent = quality + '%';
+            
+            // Changer la couleur en fonction de la qualité
+            if (quality >= 80) {
+                nomStrength.style.background = 'linear-gradient(90deg, #a7f3d0, #34d399, #10b981)';
+                nomQuality.className = 'fw-bold text-emerald-700';
+            } else if (quality >= 60) {
+                nomStrength.style.background = 'linear-gradient(90deg, #fef3c7, #fbbf24)';
+                nomQuality.className = 'fw-bold text-amber-700';
+            } else {
+                nomStrength.style.background = 'linear-gradient(90deg, #fecaca, #f87171)';
+                nomQuality.className = 'fw-bold text-rose-700';
+            }
+        });
+        
+        // Validation de l'adresse
+        const adresseInput = document.getElementById('{{ form.adresse.vars.id }}');
+        
+        adresseInput.addEventListener('input', function() {
+            const value = this.value;
+            const isValid = value.length >= 10 && !value.includes('@');
+            
+            if (value.length > 0) {
+                if (isValid) {
+                    this.classList.add('border-emerald-500');
+                    this.classList.remove('border-rose-500');
+                } else {
+                    this.classList.add('border-rose-500');
+                    this.classList.remove('border-emerald-500');
+                }
+            } else {
+                this.classList.remove('border-emerald-500', 'border-rose-500');
+            }
+        });
+        
+        // Animation des éléments
+        const elements = document.querySelectorAll('.eco-element');
+        elements.forEach((element, index) => {
+            element.style.animationDelay = `${index * 0.1}s`;
+        });
+        
+        // Effet de croissance sur les boutons
+        document.querySelectorAll('.btn-eco').forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px) scale(1.02)';
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    });
+</script>
 {% endblock %}
